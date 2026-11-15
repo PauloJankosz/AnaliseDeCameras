@@ -1,0 +1,2 @@
+# Preservar os bytes dos CSVs de captura e dos relatórios para auditoria por hash.
+*.csv -text

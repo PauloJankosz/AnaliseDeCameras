@@ -1,0 +1,28 @@
+{
+  "etapa": 6,
+  "metodo": "YOLO11 + ByteTrack",
+  "modelo": "yolo11n.pt",
+  "conf": 0.15,
+  "imgsz": 640,
+  "dispositivo_solicitado": "automatico",
+  "fonte": "data/clips/cam32_20261115_084329.mp4",
+  "frames_processados": 661,
+  "resolucao": [
+    704,
+    480
+  ],
+  "fps_mp4": 25.0,
+  "timestamp_origem": "CSV da gravacao",
+  "fps_processamento": 7.78,
+  "fps_inferencia": 10.46,
+  "deteccoes_registradas": 1109,
+  "ids_distintos_observados": 12,
+  "observacoes_por_classe": {
+    "carro": 1102,
+    "caminhao": 7
+  },
+  "roi": "config/mascaras/cam32.json",
+  "video_saida": "results/cam32_yolo11.mp4",
+  "csv_trilhas": "results/cam32_yolo11_tracks.csv",
+  "aviso": "IDs e ocorrencias NAO representam contagem de veiculos. Ainda nao ha linha de contagem, ground truth ou velocidade."
+}

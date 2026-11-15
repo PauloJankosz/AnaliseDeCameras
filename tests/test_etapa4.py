@@ -11,6 +11,16 @@ from rodovia.classic_stage4 import default_roi_path, load_frame_times, run
 from rodovia.detectors.classic import ClassicDetector
 from rodovia.models import Detection
 from rodovia.tracker import CentroidTracker
+from rodovia.classify import classify_classic
+
+
+class ClassificationTests(unittest.TestCase):
+    def test_conservative_geometry(self):
+        self.assertEqual(classify_classic((200, 150, 290, 195), (704, 480)), 'carro')
+        self.assertEqual(classify_classic((200, 150, 220, 185), (704, 480)), 'moto')
+        self.assertEqual(classify_classic((100, 120, 300, 220), (704, 480)), 'indeterminado')
+        self.assertEqual(classify_classic((200, 20, 270, 65), (704, 480)), 'indeterminado')
+        self.assertEqual(classify_classic((0, 0, 0, 10), (704, 480)), 'indeterminado')
 
 
 class TrackerTests(unittest.TestCase):
@@ -101,6 +111,7 @@ class PipelineTests(unittest.TestCase):
                 rows = list(csv.DictReader(f))
             self.assertTrue(rows)
             self.assertTrue(set(['track_id', 'centro_x', 'centro_y']).issubset(rows[0]))
+            self.assertTrue(all(row['classe'] in ('carro', 'moto', 'indeterminado') for row in rows))
 
 
 if __name__ == '__main__':

@@ -1,0 +1,20 @@
+{
+  "etapa": 4,
+  "metodo": "MOG2 + centroide",
+  "fonte": "data/clips/cam32_20261115_084329.mp4",
+  "frames_processados": 661,
+  "resolucao": [
+    704,
+    480
+  ],
+  "fps_mp4": 25.0,
+  "timestamp_origem": "CSV da gravação",
+  "fps_processamento": 467.38,
+  "deteccoes_registradas": 741,
+  "quadros_com_deteccao": 423,
+  "ids_criados": 22,
+  "roi": "config/mascaras/cam32.json",
+  "video_saida": "results/cam32_classico_heuristico.mp4",
+  "csv_trilhas": "results/cam32_classico_heuristico_tracks.csv",
+  "aviso": "IDs não equivalem a veículos contados. Classes são heurísticas experimentais; caixas ambíguas são indeterminadas. Não produz velocidade."
+}

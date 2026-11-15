@@ -1,17 +1,44 @@
 __pycache__/
 *.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 .venv/
 venv/
 .vscode/
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.tmp
+*.log
+*.onnx
+*.pth
+*.engine
+.env
+.env.*
 
 data/clips/*
 !data/clips/.gitkeep
+!data/clips/cam32_20261115_084329_tempos.csv
+!data/clips/cam32_20261115_084329.json
 results/*
 !results/.gitkeep
+!results/cam32_classico_heuristico_tracks.csv
+!results/cam32_classico_heuristico_resumo.json
+!results/cam32_yolo11_tracks.csv
+!results/cam32_yolo11_resumo.json
+!results/cam32_contagem_votacao_temporal_eventos.csv
+!results/cam32_contagem_yolo_eventos.csv
+!results/cam32_velocidade_classico_trechos_eventos.csv
+!results/cam32_velocidade_yolo_trechos_eventos.csv
+!results/cam32_avaliacao_associacoes.csv
+!results/cam32_avaliacao_metricas.csv
+!results/cam32_avaliacao_velocidades.csv
+!results/cam32_avaliacao_relatorio.json
 
 *.pt
 
 # Arquivos temporários da calibração
 /calibracao_revisao/
 /camera32_frame.png
-/config/calibracao/*_experimental.json

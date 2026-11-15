@@ -10,6 +10,7 @@ import cv2
 
 from .detectors.classic import ClassicDetector
 from .tracker import CentroidTracker
+from .classify import classify_classic
 
 
 def default_roi_path(source):
@@ -98,9 +99,10 @@ def _annotate(frame, detections, tracker, polygon, frame_index):
     for det in detections:
         x1, y1, x2, y2 = det.bbox
         cv2.rectangle(output, (x1, y1), (x2, y2), (40, 240, 70), 2)
-        cv2.putText(output, f'ID {det.track_id}', (x1, max(17, y1 - 5)),
+        label = f'ID {det.track_id} {classify_classic(det.bbox, (frame.shape[1], frame.shape[0]))}'
+        cv2.putText(output, label, (x1, max(17, y1 - 5)),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.48, (255, 255, 255), 2)
-        cv2.putText(output, f'ID {det.track_id}', (x1, max(17, y1 - 5)),
+        cv2.putText(output, label, (x1, max(17, y1 - 5)),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.48, (20, 90, 20), 1)
         path = tracker.tracks[det.track_id].path
         for a, b in zip(path, path[1:]):
@@ -157,7 +159,7 @@ def run(source, output=None, roi_path=None, choose_roi=False, min_area=150,
         seen_detection_frames = 0
         with csv_path.open('w', newline='', encoding='utf-8') as f:
             log = csv.writer(f)
-            log.writerow(['frame', 'tempo_s', 'track_id', 'x1', 'y1', 'x2', 'y2', 'centro_x', 'centro_y'])
+            log.writerow(['frame', 'tempo_s', 'track_id', 'x1', 'y1', 'x2', 'y2', 'centro_x', 'centro_y', 'classe'])
             frame = first_frame
             while frame is not None and (max_frames is None or frame_index < max_frames):
                 if times is not None and frame_index >= len(times):
@@ -170,7 +172,8 @@ def run(source, output=None, roi_path=None, choose_roi=False, min_area=150,
                     x1, y1, x2, y2 = item.bbox
                     cx, cy = item.center
                     log.writerow([frame_index, f'{timestamp:.4f}', item.track_id,
-                                  x1, y1, x2, y2, f'{cx:.2f}', f'{cy:.2f}'])
+                                  x1, y1, x2, y2, f'{cx:.2f}', f'{cy:.2f}',
+                                  classify_classic(item.bbox, (width, height))])
                     rows += 1
                 overlay = _annotate(frame, detections, tracker, polygon, frame_index)
                 writer.write(overlay)
@@ -197,8 +200,8 @@ def run(source, output=None, roi_path=None, choose_roi=False, min_area=150,
             'ids_criados': tracker.next_id - 1,
             'roi': str(config_path) if polygon else None,
             'video_saida': str(out), 'csv_trilhas': str(csv_path),
-            'aviso': 'IDs criados não equivalem a veículos únicos contados. '
-                     'Esta etapa não produz contagem, classe nem velocidade.'
+            'aviso': 'IDs não equivalem a veículos contados. Classes são heurísticas experimentais; '
+                     'caixas ambíguas são indeterminadas. Não produz velocidade.'
         }
         summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding='utf-8')
         summary['resumo'] = str(summary_path)

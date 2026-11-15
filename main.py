@@ -46,6 +46,69 @@ def cmd_classico(args):
     print(f"Resumo: {info['resumo']}")
 
 
+
+def cmd_yolo(args):
+    from rodovia.yolo_stage6 import run
+    info = run(
+        args.fonte, output=args.saida, roi_path=args.roi,
+        ignore_roi=args.ignorar_roi, model_path=args.modelo,
+        conf=args.conf, imgsz=args.imgsz, device=args.dispositivo,
+        max_frames=args.max_quadros, show=args.mostrar,
+    )
+    print(f"Processados {info['frames_processados']} quadros; "
+          f"{info['deteccoes_registradas']} observacoes; "
+          f"{info['ids_distintos_observados']} IDs distintos (nao e contagem).")
+    print(f"FPS processamento: {info['fps_processamento']}; "
+          f"FPS inferencia: {info['fps_inferencia']}")
+    print(f"Video: {info['video_saida']}")
+    print(f"CSV: {info['csv_trilhas']}")
+    print(f"Resumo: {info['resumo']}")
+
+
+def cmd_linha(args):
+    from rodovia.counting import choose_line
+    if choose_line(args.video, args.saida):
+        print(f'Linha salva em {args.saida}')
+
+
+def cmd_contar(args):
+    from rodovia.counting import run
+    total, events = run(args.video, args.trilhas, args.linha, args.saida, args.sentido, args.histerese,
+                        args.min_observacoes_classe, args.concordancia_classe)
+    print(f'Total: {total}; eventos: {events}; vídeo: {args.saida}')
+
+
+def cmd_velocidade(args):
+    from rodovia.speed import run
+    paths = run(args.trilhas, args.tempos, args.calibracao, args.saida,
+                args.eventos, args.video, args.permitir_extrapolacao)
+    for path in paths:
+        if path:
+            print(path)
+
+
+def cmd_anotar_manual(args):
+    from rodovia.manual_annotation import annotate
+    path = annotate(args.video, args.tempos, args.linha, args.saida)
+    if path:
+        print(f'Anotações salvas em {path}')
+
+
+def cmd_avaliar_eventos(args):
+    from rodovia.evaluate import evaluate_files
+    methods = {}
+    for name, path in args.metodo:
+        if name in methods:
+            raise ValueError(f'Método duplicado: {name}')
+        methods[name] = path
+    for path in evaluate_files(args.manual, args.tempos, methods, args.tolerancia, args.saida):
+        print(path)
+
+
+def cmd_avaliar_lote(args):
+    from rodovia.batch_evaluate import run_batch
+    print(f'Relatórios em {run_batch(args.manifesto, args.saida)}')
+
 def build_parser():
     parser = argparse.ArgumentParser(description='Análise de veículos nas câmeras do DER-SP')
     sub = parser.add_subparsers(dest='comando', required=True)
@@ -83,6 +146,61 @@ def build_parser():
     cls.add_argument('--mostrar-mascara', action='store_true', help='também exibir máscara MOG2')
     cls.set_defaults(func=cmd_classico)
 
+    y = sub.add_parser('yolo', help='etapa 6: YOLO11 + ByteTrack')
+    y.add_argument('fonte', help='MP4 gravado')
+    y.add_argument('--saida', help='caminho do MP4 gerado (padrao: results/)')
+    y.add_argument('--roi', help='JSON de ROI (padrao: config/mascaras/cam<id>.json)')
+    y.add_argument('--ignorar-roi', action='store_true', help='processar imagem inteira, incluindo sentido contrario')
+    y.add_argument('--modelo', default='yolo11n.pt', help='pesos YOLO11: yolo11n.pt ou yolo11s.pt')
+    y.add_argument('--conf', type=float, default=0.15, help='limiar de confianca entre 0 e 1')
+    y.add_argument('--imgsz', type=int, default=640, help='tamanho de entrada do modelo')
+    y.add_argument('--dispositivo', help='cpu, 0 (CUDA), etc.; padrao automatico')
+    y.add_argument('--max-quadros', type=int, help='limite para smoke test')
+    y.add_argument('--mostrar', action='store_true', help='mostrar janela durante processamento')
+    y.set_defaults(func=cmd_yolo)
+
+    line = sub.add_parser('linha-contagem', help='seleciona uma linha de contagem no vídeo')
+    line.add_argument('video')
+    line.add_argument('--saida', required=True, help='JSON da linha')
+    line.set_defaults(func=cmd_linha)
+
+    count = sub.add_parser('contar', help='conta cruzamentos usando CSV de trajetórias existente')
+    count.add_argument('video', help='vídeo original correspondente às trilhas')
+    count.add_argument('trilhas', help='CSV _tracks.csv')
+    count.add_argument('--linha', required=True)
+    count.add_argument('--saida', required=True, help='vídeo MP4 anotado')
+    count.add_argument('--sentido', required=True, choices=['negativo-positivo', 'positivo-negativo'])
+    count.add_argument('--histerese', type=float, default=5, help='distância mínima da linha em pixels')
+    count.add_argument('--min-observacoes-classe', type=int, default=3, help='mínimo de votos válidos por ID (padrão: 3)')
+    count.add_argument('--concordancia-classe', type=float, default=0.7, help='proporção mínima de votos para a classe vencedora (padrão: 0.7)')
+    count.set_defaults(func=cmd_contar)
+    speed = sub.add_parser('velocidade', help='estimativa experimental de velocidade a partir de trilhas')
+    speed.add_argument('trilhas', help='CSV de trajetórias')
+    speed.add_argument('--tempos', required=True, help='CSV de timestamps reais da captura')
+    speed.add_argument('--calibracao', required=True, help='JSON de homografia métrica experimental')
+    speed.add_argument('--saida', required=True, help='prefixo dos arquivos de saída novos')
+    speed.add_argument('--eventos', help='CSV de eventos de contagem para associação causal')
+    speed.add_argument('--video', help='vídeo original para visualizar estimativas causais')
+    speed.add_argument('--permitir-extrapolacao', action='store_true', help='inclui projeções fora do polígono de ajuste, sinalizadas como experimentais')
+    speed.set_defaults(func=cmd_velocidade)
+    manual = sub.add_parser('anotar-manual', help='anota cruzamentos manualmente no vídeo original')
+    manual.add_argument('video')
+    manual.add_argument('--tempos', required=True)
+    manual.add_argument('--linha', required=True)
+    manual.add_argument('--saida', required=True)
+    manual.set_defaults(func=cmd_anotar_manual)
+
+    evaluation = sub.add_parser('avaliar-eventos', help='compara eventos com anotações manuais')
+    evaluation.add_argument('--manual', required=True)
+    evaluation.add_argument('--tempos', required=True)
+    evaluation.add_argument('--metodo', nargs=2, action='append', required=True, metavar=('NOME', 'CSV'))
+    evaluation.add_argument('--tolerancia', type=float, required=True, help='tolerância temporal em segundos')
+    evaluation.add_argument('--saida', required=True, help='prefixo dos relatórios novos')
+    evaluation.set_defaults(func=cmd_avaliar_eventos)
+    batch = sub.add_parser('avaliar-lote', help='avalia resultados existentes de múltiplas gravações')
+    batch.add_argument('manifesto', help='JSON do lote; caminhos relativos ao próprio manifesto')
+    batch.add_argument('--saida', required=True, help='diretório novo para relatórios')
+    batch.set_defaults(func=cmd_avaliar_lote)
     return parser
 
 

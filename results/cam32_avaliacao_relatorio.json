@@ -1,0 +1,213 @@
+{
+  "criterios": {
+    "tolerancia_s": 0.5,
+    "associacao": "um-a-um, máxima cardinalidade e menor soma de diferenças absolutas",
+    "tempos": "CSV real da captura",
+    "classe": "matriz e métricas apenas em pares com ambas classes conhecidas; indeterminados separados",
+    "coberturas": "fração dos pares manual-automático com classe ou velocidade disponível",
+    "velocidade": "diferença entre métodos não valida precisão absoluta"
+  },
+  "entradas": {
+    "manual": {
+      "arquivo": "data/annotations/cam32_manual.csv",
+      "sha256": "7797c111b167a3ddb59fe5a6186a3c96ceefdd0c5529bb77ef6374be5432644a"
+    },
+    "tempos": {
+      "arquivo": "data/clips/cam32_20261115_084329_tempos.csv",
+      "sha256": "aec9aa847acfde9bf0b5b78c3ca35f0fc0da29435a5f2ee502701c522410dd63"
+    },
+    "metodos": {
+      "classico": {
+        "arquivo": "results/cam32_velocidade_classico_trechos_eventos.csv",
+        "sha256": "0a620dd80ee35271ada7329e7f3818e936aa197b54035ee70cfd62962ff77562"
+      },
+      "yolo": {
+        "arquivo": "results/cam32_velocidade_yolo_trechos_eventos.csv",
+        "sha256": "dcb7185fd5238a245cbdc659c8f603b03d74f579343c9d62cab10aa66c82bb9a"
+      }
+    }
+  },
+  "metodos": {
+    "classico": {
+      "eventos": {
+        "tp": 12,
+        "fp": 0,
+        "fn": 0,
+        "precisao": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "classes": {
+        "matriz_referencia_por_predicao": {
+          "carro": {
+            "carro": 7,
+            "moto": 0,
+            "onibus": 0,
+            "caminhao": 0
+          },
+          "moto": {
+            "carro": 0,
+            "moto": 0,
+            "onibus": 0,
+            "caminhao": 0
+          },
+          "onibus": {
+            "carro": 0,
+            "moto": 0,
+            "onibus": 0,
+            "caminhao": 0
+          },
+          "caminhao": {
+            "carro": 0,
+            "moto": 0,
+            "onibus": 0,
+            "caminhao": 0
+          }
+        },
+        "por_classe": {
+          "carro": {
+            "tp": 7,
+            "fp": 0,
+            "fn": 0,
+            "precisao": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "moto": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precisao": null,
+            "recall": null,
+            "f1": null
+          },
+          "onibus": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precisao": null,
+            "recall": null,
+            "f1": null
+          },
+          "caminhao": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precisao": null,
+            "recall": null,
+            "f1": null
+          }
+        },
+        "pares_com_ambas_classes_conhecidas": 7,
+        "referencia_indeterminada": 0,
+        "predicao_indeterminada_com_referencia": 5,
+        "cobertura_predicao_nos_pares": 0.5833333333333334
+      },
+      "velocidade": {
+        "pares_com_estimativa": 4,
+        "cobertura_nos_pares": 0.3333333333333333
+      }
+    },
+    "yolo": {
+      "eventos": {
+        "tp": 12,
+        "fp": 0,
+        "fn": 0,
+        "precisao": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "classes": {
+        "matriz_referencia_por_predicao": {
+          "carro": {
+            "carro": 12,
+            "moto": 0,
+            "onibus": 0,
+            "caminhao": 0
+          },
+          "moto": {
+            "carro": 0,
+            "moto": 0,
+            "onibus": 0,
+            "caminhao": 0
+          },
+          "onibus": {
+            "carro": 0,
+            "moto": 0,
+            "onibus": 0,
+            "caminhao": 0
+          },
+          "caminhao": {
+            "carro": 0,
+            "moto": 0,
+            "onibus": 0,
+            "caminhao": 0
+          }
+        },
+        "por_classe": {
+          "carro": {
+            "tp": 12,
+            "fp": 0,
+            "fn": 0,
+            "precisao": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "moto": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precisao": null,
+            "recall": null,
+            "f1": null
+          },
+          "onibus": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precisao": null,
+            "recall": null,
+            "f1": null
+          },
+          "caminhao": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precisao": null,
+            "recall": null,
+            "f1": null
+          }
+        },
+        "pares_com_ambas_classes_conhecidas": 12,
+        "referencia_indeterminada": 0,
+        "predicao_indeterminada_com_referencia": 0,
+        "cobertura_predicao_nos_pares": 1.0
+      },
+      "velocidade": {
+        "pares_com_estimativa": 2,
+        "cobertura_nos_pares": 0.16666666666666666
+      }
+    }
+  },
+  "comparacao_velocidades": {
+    "pares_com_ambas_estimativas": 2,
+    "resultados": [
+      {
+        "id_manual": "M001",
+        "metodo_1": "classico",
+        "velocidade_1_kmh": 62.376358510021596,
+        "metodo_2": "yolo",
+        "velocidade_2_kmh": 55.90587044650113,
+        "diferenca_2_menos_1_kmh": -6.470488063520463
+      },
+      {
+        "id_manual": "M006",
+        "metodo_1": "classico",
+        "velocidade_1_kmh": 64.55831334396312,
+        "metodo_2": "yolo",
+        "velocidade_2_kmh": 61.06377069935298,
+        "diferenca_2_menos_1_kmh": -3.494542644610142
+      }
+    ]
+  }
+}
