@@ -1,0 +1,275 @@
+{
+  "fonte": "camera32_frame.png / cam32_20261115_084329.mp4",
+  "resolucao": [
+    704,
+    480
+  ],
+  "pontos_imagem": [
+    [
+      505,
+      159
+    ],
+    [
+      421,
+      222
+    ],
+    [
+      353,
+      279
+    ],
+    [
+      568,
+      300
+    ],
+    [
+      396,
+      183
+    ],
+    [
+      360,
+      201
+    ]
+  ],
+  "pontos_mundo_m": [
+    [
+      0.0,
+      0.0
+    ],
+    [
+      -12.611305257421918,
+      1.550966301932931
+    ],
+    [
+      -19.71950821171049,
+      2.66261325776577
+    ],
+    [
+      -22.00497716368409,
+      -3.614062048494816
+    ],
+    [
+      -4.661068169109058,
+      3.960843738168478
+    ],
+    [
+      -9.693577286845539,
+      4.3862242214381695
+    ]
+  ],
+  "homografia": [
+    [
+      -0.22936093199280305,
+      -12.298494783470511,
+      2077.3997232385304
+    ],
+    [
+      -2.021304088666716,
+      -1.0637405509444866,
+      1186.0817672068056
+    ],
+    [
+      0.009515979289829262,
+      0.24323581086352927,
+      1.0
+    ]
+  ],
+  "pontos_ajuste": [
+    "A",
+    "B",
+    "D",
+    "E",
+    "F",
+    "G"
+  ],
+  "pontos_validacao": [
+    "H",
+    "I",
+    "K"
+  ],
+  "pontos_descartados": [
+    "C",
+    "J"
+  ],
+  "referencia_metrica": {
+    "sistema": "UTM WGS84 zona 23S",
+    "epsg": 32723,
+    "origem": "A",
+    "origem_utm_leste_norte_m": [
+      233009.9352482672,
+      7484858.476566825
+    ],
+    "observacao": "Os pontos_mundo_m sao coordenadas UTM subtraidas da origem A; eixos locais leste/norte em metros."
+  },
+  "controle_qualidade": {
+    "status": "EXPERIMENTAL_NAO_VALIDADO_PARA_VELOCIDADE",
+    "rms_ajuste_m": 0.4508289315483453,
+    "rms_validacao_m": 0.24132988481236242,
+    "erros_individuais_m": {
+      "A": 0.16193545088898273,
+      "B": 0.15495081564231997,
+      "D": 0.27227004118925036,
+      "E": 0.08976275237622582,
+      "F": 0.7022914805165847,
+      "G": 0.770613948065936,
+      "H": 0.1847882626104336,
+      "I": 0.2150282240353911,
+      "K": 0.30714247635299063
+    },
+    "leave_one_out_m": {
+      "A": 12.991204690114435,
+      "B": 0.2527432503118479,
+      "D": 7.616027653965714,
+      "E": 6.050834166434265,
+      "F": 1.6294990159287803,
+      "G": 1.4823221074064237
+    },
+    "limitacoes": [
+      "Coordenadas obtidas por marcadores visuais sobre imagem orbital, sem referencia topografica independente.",
+      "Validacao escassa e concentrada em regiao parcial da pista.",
+      "Extrapolacao para faixas de circulacao fora da area de pontos nao validada.",
+      "Temporizacao e rastreamento nao validados para afericao de velocidade."
+    ]
+  },
+  "origem_dados": {
+    "kml_sha256": "d8f4edb2af9be5fbb5342d30d1c474382064340ca37650a0bc6cb9c61173c4cf",
+    "arquivo_kml": "calibracao_camera32_pontos.kml",
+    "residuos_pixel_earth_frame": "calibracao_camera32_pixel_homography.txt"
+  },
+  "pontos_kml": {
+    "A": {
+      "nome": "A_AJUSTE",
+      "latitude": -22.722499564183,
+      "longitude": -47.59933623218561,
+      "altitude": 585.7358768922978,
+      "frame_xy": [
+        505,
+        159
+      ],
+      "mundo_local_m": [
+        0.0,
+        0.0
+      ],
+      "uso": "ajuste"
+    },
+    "B": {
+      "nome": "B_AJUSTE",
+      "latitude": -22.72248357179184,
+      "longitude": -47.59945865030522,
+      "altitude": 585.605194137569,
+      "frame_xy": [
+        421,
+        222
+      ],
+      "mundo_local_m": [
+        -12.611305257421918,
+        1.550966301932931
+      ],
+      "uso": "ajuste"
+    },
+    "D": {
+      "nome": "D_AJUSTE",
+      "latitude": -22.72247241486383,
+      "longitude": -47.59952760920343,
+      "altitude": 585.4804308333546,
+      "frame_xy": [
+        353,
+        279
+      ],
+      "mundo_local_m": [
+        -19.71950821171049,
+        2.66261325776577
+      ],
+      "uso": "ajuste"
+    },
+    "E": {
+      "nome": "E_AJUSTE",
+      "latitude": -22.72252869651089,
+      "longitude": -47.59955091305581,
+      "altitude": 585.7065080969543,
+      "frame_xy": [
+        568,
+        300
+      ],
+      "mundo_local_m": [
+        -22.00497716368409,
+        -3.614062048494816
+      ],
+      "uso": "ajuste"
+    },
+    "F": {
+      "nome": "F_AJUSTE",
+      "latitude": -22.72246308222703,
+      "longitude": -47.59938089934095,
+      "altitude": 585.4863166095786,
+      "frame_xy": [
+        396,
+        183
+      ],
+      "mundo_local_m": [
+        -4.661068169109058,
+        3.960843738168478
+      ],
+      "uso": "ajuste"
+    },
+    "G": {
+      "nome": "G_AJUSTE",
+      "latitude": -22.72245844698696,
+      "longitude": -47.59942978298211,
+      "altitude": 585.4444124902874,
+      "frame_xy": [
+        360,
+        201
+      ],
+      "mundo_local_m": [
+        -9.693577286845539,
+        4.3862242214381695
+      ],
+      "uso": "ajuste"
+    },
+    "H": {
+      "nome": "H_VALIDACAO",
+      "latitude": -22.72247949513337,
+      "longitude": -47.59929558915368,
+      "altitude": 585.7088227687127,
+      "frame_xy": [
+        466,
+        146
+      ],
+      "mundo_local_m": [
+        4.137675760546699,
+        2.2964176535606384
+      ],
+      "uso": "validacao"
+    },
+    "I": {
+      "nome": "I_VALIDACAO",
+      "latitude": -22.72247348944673,
+      "longitude": -47.59932755802948,
+      "altitude": 585.652883704805,
+      "frame_xy": [
+        444,
+        157
+      ],
+      "mundo_local_m": [
+        0.8407433104584925,
+        2.9040958024561405
+      ],
+      "uso": "validacao"
+    },
+    "K": {
+      "nome": "K_VALIDACAO",
+      "latitude": -22.72251829934654,
+      "longitude": -47.59951566252236,
+      "altitude": 585.6648919689547,
+      "frame_xy": [
+        532,
+        267
+      ],
+      "mundo_local_m": [
+        -18.40267279424006,
+        -2.3987726997584105
+      ],
+      "uso": "validacao"
+    }
+  }
+}

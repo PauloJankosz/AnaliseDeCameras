@@ -29,6 +29,23 @@ def cmd_calibrar(args):
         print(f'Calibração salva em {path}')
 
 
+
+def cmd_classico(args):
+    from rodovia.classic_stage4 import run
+    info = run(
+        args.fonte, output=args.saida, roi_path=args.roi,
+        choose_roi=args.selecionar_roi, min_area=args.min_area,
+        max_distance=args.max_distancia, warmup=args.aquecimento,
+        max_missing=args.max_ausencia, max_frames=args.max_quadros,
+        show=args.mostrar, show_mask=args.mostrar_mascara)
+    print(f"Processados {info['frames_processados']} quadros; "
+          f"{info['deteccoes_registradas']} detecções registradas; "
+          f"{info['ids_criados']} IDs criados (não é contagem de veículos).")
+    print(f"Vídeo: {info['video_saida']}")
+    print(f"CSV: {info['csv_trilhas']}")
+    print(f"Resumo: {info['resumo']}")
+
+
 def build_parser():
     parser = argparse.ArgumentParser(description='Análise de veículos nas câmeras do DER-SP')
     sub = parser.add_subparsers(dest='comando', required=True)
@@ -51,6 +68,20 @@ def build_parser():
     cal.add_argument('--comprimento', type=float, required=True, help='comprimento do retângulo, em metros')
     cal.add_argument('--nome', help='nome do arquivo de calibração (padrão: cam<id>)')
     cal.set_defaults(func=cmd_calibrar)
+
+    cls = sub.add_parser('classico', help='etapa 4: MOG2 + rastreamento por centroide')
+    cls.add_argument('fonte', help='caminho para um MP4 gravado')
+    cls.add_argument('--saida', help='caminho do MP4 de saída (padrão: results/)')
+    cls.add_argument('--roi', help='JSON com polígono de região de interesse')
+    cls.add_argument('--selecionar-roi', action='store_true', help='clicar polígono da pista e salvar JSON')
+    cls.add_argument('--min-area', type=float, default=150, help='área mínima do contorno em px²')
+    cls.add_argument('--max-distancia', type=float, default=65, help='distância máxima de associação em pixels')
+    cls.add_argument('--aquecimento', type=int, default=30, help='quadros iniciais de adaptação do MOG2')
+    cls.add_argument('--max-ausencia', type=int, default=10, help='quadros sem observação antes de apagar a trilha')
+    cls.add_argument('--max-quadros', type=int, help='limitar processamento para testes')
+    cls.add_argument('--mostrar', action='store_true', help='exibir vídeo durante processamento (q encerra)')
+    cls.add_argument('--mostrar-mascara', action='store_true', help='também exibir máscara MOG2')
+    cls.set_defaults(func=cmd_classico)
 
     return parser
 

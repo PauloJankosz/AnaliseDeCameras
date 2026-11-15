@@ -10,3 +10,8 @@ results/*
 !results/.gitkeep
 
 *.pt
+
+# Arquivos temporários da calibração
+/calibracao_revisao/
+/camera32_frame.png
+/config/calibracao/*_experimental.json
