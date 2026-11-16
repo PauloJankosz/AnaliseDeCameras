@@ -11,6 +11,38 @@ import cv2
 
 
 class SpeedTests(unittest.TestCase):
+    def test_minimum_pairs_and_preliminary_dispersion(self):
+        obs = [(t, np.array([10*t, 0])) for t in (0, .1, .2, .3, .5)]
+        legacy = estimate(obs)
+        self.assertEqual(legacy['pares'], 1)
+        self.assertEqual(legacy['qualidade_estimativa'], 'preliminar')
+        self.assertEqual(legacy['dispersao_kmh'], '')
+        self.assertAlmostEqual(legacy['velocidade_kmh'], 36)
+        strict = estimate(obs, min_pairs=2)
+        self.assertEqual(strict['motivo'], 'pares_insuficientes')
+        self.assertEqual(strict['pares'], 1)
+        self.assertEqual(strict['velocidade_kmh'], '')
+        self.assertEqual(strict['qualidade_estimativa'], 'indisponivel')
+        for value in (0, -1, True, 1.5):
+            with self.assertRaises(ValueError):
+                estimate(obs, min_pairs=value)
+
+    def test_three_pairs_have_numeric_dispersion(self):
+        obs = [(t, np.array([10*t, 0])) for t in (0, .1, .2, .3, .8)]
+        result = estimate(obs, min_pairs=3)
+        self.assertGreaterEqual(result['pares'], 3)
+        self.assertEqual(result['qualidade_estimativa'], 'politica_atendida')
+        self.assertIsInstance(result['dispersao_kmh'], float)
+
+    def test_two_pairs_remain_preliminary_when_policy_allows(self):
+        obs = [(t, np.array([5*t, 0])) for t in (0, .1, .2, .3, .65)]
+        result = estimate(obs, min_pairs=2)
+        self.assertEqual(result['pares'], 2)
+        self.assertEqual(result['status'], 'experimental')
+        self.assertEqual(result['qualidade_estimativa'], 'preliminar')
+        self.assertEqual(result['dispersao_kmh'], '')
+        self.assertEqual(estimate(obs, min_pairs=3)['motivo'], 'pares_insuficientes')
+
     def test_internal_segments_break_on_outside_and_gap(self):
         hull = cv2.convexHull(np.float32([[0,0],[100,0],[100,100],[0,100]]))
         times = [0, .2, .4, .6, .8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0, 2.8]

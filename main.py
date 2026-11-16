@@ -81,7 +81,7 @@ def cmd_contar(args):
 def cmd_velocidade(args):
     from rodovia.speed import run
     paths = run(args.trilhas, args.tempos, args.calibracao, args.saida,
-                args.eventos, args.video, args.permitir_extrapolacao)
+                args.eventos, args.video, args.permitir_extrapolacao, args.min_pares)
     for path in paths:
         if path:
             print(path)
@@ -182,6 +182,7 @@ def build_parser():
     speed.add_argument('--eventos', help='CSV de eventos de contagem para associação causal')
     speed.add_argument('--video', help='vídeo original para visualizar estimativas causais')
     speed.add_argument('--permitir-extrapolacao', action='store_true', help='inclui projeções fora do polígono de ajuste, sinalizadas como experimentais')
+    speed.add_argument('--min-pares', type=int, default=1, help='pares temporais mínimos (padrão histórico: 1)')
     speed.set_defaults(func=cmd_velocidade)
     manual = sub.add_parser('anotar-manual', help='anota cruzamentos manualmente no vídeo original')
     manual.add_argument('video')

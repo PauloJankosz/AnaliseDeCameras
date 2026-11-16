@@ -36,6 +36,13 @@ results/*
 !results/cam32_avaliacao_metricas.csv
 !results/cam32_avaliacao_velocidades.csv
 !results/cam32_avaliacao_relatorio.json
+!results/cam32_primeiras_estimativas_atual.csv
+!results/cam32_diagnostico_latencia_velocidade.csv
+!results/cam32_diagnostico_latencia_resumo.md
+!results/estudo_pares_cam32/
+results/estudo_pares_cam32/*
+!results/estudo_pares_cam32/*.csv
+!results/estudo_pares_cam32/*.json
 
 *.pt
 

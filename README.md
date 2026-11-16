@@ -132,6 +132,16 @@ A etapa `velocidade` reutiliza os CSVs de trilhas dos dois detectores e exige o 
 
 Por ID, são exigidas ao menos cinco observações, intervalo total de pelo menos 0,5 s e lacuna máxima de 0,5 s. O estimador calcula as velocidades vetoriais de todos os pares separados por pelo menos 0,5 s, toma a mediana por componente e converte a norma para km/h. O intervalo evita pares de quadros consecutivos; a mediana reduz a influência de oscilações e valores extremos. `dispersao_kmh` é a mediana das distâncias vetoriais dos pares à mediana, em km/h, não um intervalo de confiança. São registrados contagens de observações e pares, duração, maior lacuna e motivo de rejeição. Não há filtro por velocidade esperada.
 
+O parâmetro `--min-pares` exige uma quantidade mínima de pares com separação temporal de pelo menos 0,5 s. O padrão permanece em **1**, para reproduzir a política anterior; abaixo do mínimo, a velocidade fica vazia e o motivo é `pares_insuficientes`. Valores aceitos com um ou dois pares são identificados como `qualidade_estimativa=preliminar` e não têm dispersão numérica. A partir de três pares, o campo indica `politica_atendida`; isso não significa precisão validada. `minimo_pares` e `pares` registram política e dados efetivos. Pares podem compartilhar observações e não são estatisticamente independentes; mais pares não garantem maior precisão. Um valor de dispersão calculado com três ou mais pares continua sendo apenas um indicador descritivo.
+
+Para reproduzir o estudo comparativo de 1, 2, 3 e 5 pares nos CSVs existentes da câmera 32, escolha um diretório novo:
+
+```bash
+.venv/bin/python -m scripts.estudo_pares_cam32 --saida results/estudo_pares_cam32_novo
+```
+
+O estudo produz CSVs por política e método, primeiras estimativas por ID e resumo em CSV/JSON. Não usa extrapolação e não altera as entradas.
+
 Por padrão, cada observação usada deve estar dentro ou na borda do fecho convexo dos pontos de ajuste. Observações externas são descartadas e encerram o trecho atual; lacunas acima de 0,5 s também separam trechos. Trechos nunca são unidos. No CSV por trajetória é escolhido o trecho válido de maior duração; em eventos e no vídeo, o trecho válido mais recente disponível até o quadro em questão, mesmo que termine antes dele. Os campos de início e fim permitem identificar essa distância temporal. `descartados_fora` registra as observações externas descartadas; `trechos_internos` registra o número de trechos. Sem trecho elegível, a velocidade fica vazia e o motivo é registrado. Projeções inválidas e cruzamento do horizonte projetivo rejeitam o trecho. `--permitir-extrapolacao` desativa a restrição do polígono; `fora_regiao` continua registrando pontos externos. Essa opção não valida a extrapolação.
 
 O CSV de trajetórias usa a trajetória completa, portanto é retrospectivo; as estimativas associadas a eventos e mostradas no vídeo usam somente dados até o quadro correspondente. O vídeo conserva o FPS nominal para reprodução: não use sua duração como relógio de medição. Os arquivos de saída precisam ter prefixo novo; arquivos existentes não são sobrescritos.

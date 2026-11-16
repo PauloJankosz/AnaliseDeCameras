@@ -36,14 +36,17 @@ def project(homography, point):
     return world if np.isfinite(world).all() else None
 
 
-def estimate(observations, min_points=5, min_span=0.5, max_gap=0.5):
+def estimate(observations, min_points=5, min_span=0.5, max_gap=0.5, min_pairs=1):
     """Mediana das velocidades vetoriais entre pares separados >= min_span.
 
     São necessários pelo menos cinco pontos, intervalo total mínimo e ausência
     de lacunas grandes. MAD vetorial mede dispersão, não precisão metrológica.
     """
+    if isinstance(min_pairs, bool) or not isinstance(min_pairs, int) or min_pairs < 1:
+        raise ValueError('Mínimo de pares deve ser inteiro positivo')
     result = dict(status='rejeitada', motivo='', n=len(observations), duracao_s='',
-                  velocidade_kmh='', dispersao_kmh='', pares=0, maior_lacuna_s='')
+                  velocidade_kmh='', dispersao_kmh='', pares=0, maior_lacuna_s='',
+                  qualidade_estimativa='indisponivel', minimo_pares=min_pairs)
     if len(observations) < min_points:
         result['motivo'] = 'observacoes_insuficientes'
         return result
@@ -62,13 +65,15 @@ def estimate(observations, min_points=5, min_span=0.5, max_gap=0.5):
         return result
     slopes = np.asarray([(p[j] - p[i]) / (t[j] - t[i]) for i in range(len(t))
                          for j in range(i + 1, len(t)) if t[j] - t[i] >= min_span])
-    if not len(slopes):
+    result['pares'] = len(slopes)
+    if len(slopes) < min_pairs:
         result['motivo'] = 'pares_insuficientes'
         return result
     v = np.median(slopes, axis=0)
     result.update(status='experimental', velocidade_kmh=float(np.linalg.norm(v) * 3.6),
-                  dispersao_kmh=float(np.median(np.linalg.norm(slopes - v, axis=1)) * 3.6),
-                  pares=len(slopes))
+                  dispersao_kmh=(float(np.median(np.linalg.norm(slopes - v, axis=1)) * 3.6)
+                                 if len(slopes) >= 3 else ''),
+                  qualidade_estimativa=('preliminar' if len(slopes) < 3 else 'politica_atendida'))
     return result
 
 
@@ -93,7 +98,9 @@ def internal_segments(items, times, hull, max_gap=0.5, allow_extrapolation=False
 
 
 def run(tracks, times_path, calibration_path, output_prefix, events_path=None,
-        video_path=None, allow_extrapolation=False):
+        video_path=None, allow_extrapolation=False, min_pairs=1):
+    if isinstance(min_pairs, bool) or not isinstance(min_pairs, int) or min_pairs < 1:
+        raise ValueError('Mínimo de pares deve ser inteiro positivo')
     prefix = Path(output_prefix)
     track_out = prefix.with_name(prefix.name + '_trajetorias.csv')
     event_out = prefix.with_name(prefix.name + '_eventos.csv') if events_path else None
@@ -129,7 +136,7 @@ def run(tracks, times_path, calibration_path, output_prefix, events_path=None,
                 'descartados_fora': 0 if allow_extrapolation else extra,
                 'trechos_internos': 0, 'trecho_inicio_frame': '', 'trecho_fim_frame': ''}
         if len(frames) != len(set(frames)):
-            return {**base, **dict(status='rejeitada', motivo='quadro_duplicado', n=0, duracao_s='', velocidade_kmh='', dispersao_kmh='', pares=0, maior_lacuna_s='')}
+            return {**base, **dict(status='rejeitada', motivo='quadro_duplicado', n=0, duracao_s='', velocidade_kmh='', dispersao_kmh='', pares=0, maior_lacuna_s='', qualidade_estimativa='indisponivel', minimo_pares=min_pairs)}
         selected.sort(key=lambda o: o[0])
         segments = internal_segments(selected, times, hull, allow_extrapolation=allow_extrapolation)
         base['trechos_internos'] = len(segments)
@@ -151,12 +158,12 @@ def run(tracks, times_path, calibration_path, output_prefix, events_path=None,
                     break
                 denominator_sign = sign
                 obs.append((times[frame], world))
-            result = estimate(obs)
+            result = estimate(obs, min_pairs=min_pairs)
             if error:
-                result.update(status='rejeitada', motivo=error, velocidade_kmh='')
+                result.update(status='rejeitada', motivo=error, velocidade_kmh='', dispersao_kmh='', qualidade_estimativa='indisponivel')
             candidates.append((segment, result))
         if not candidates:
-            return {**base, **dict(status='rejeitada', motivo='sem_observacoes_internas', n=0, duracao_s='', velocidade_kmh='', dispersao_kmh='', pares=0, maior_lacuna_s='')}
+            return {**base, **dict(status='rejeitada', motivo='sem_observacoes_internas', n=0, duracao_s='', velocidade_kmh='', dispersao_kmh='', pares=0, maior_lacuna_s='', qualidade_estimativa='indisponivel', minimo_pares=min_pairs)}
         # Para eventos/vídeo, prefere o trecho válido mais recente; para o CSV
         # por trajetória, escolhe o válido de maior duração. Nunca os conecta.
         valid = [c for c in candidates if c[1]['status'] == 'experimental']
@@ -168,7 +175,7 @@ def run(tracks, times_path, calibration_path, output_prefix, events_path=None,
         segment, result = chosen
         base.update(trecho_inicio_frame=segment[0][0], trecho_fim_frame=segment[-1][0])
         return {**base, **result}
-    fields = ['track_id', 'status', 'motivo', 'observacoes_total', 'fora_regiao', 'descartados_fora', 'trechos_internos', 'trecho_inicio_frame', 'trecho_fim_frame', 'n', 'duracao_s', 'maior_lacuna_s', 'pares', 'velocidade_kmh', 'dispersao_kmh']
+    fields = ['track_id', 'status', 'qualidade_estimativa', 'motivo', 'observacoes_total', 'fora_regiao', 'descartados_fora', 'trechos_internos', 'trecho_inicio_frame', 'trecho_fim_frame', 'n', 'duracao_s', 'maior_lacuna_s', 'pares', 'minimo_pares', 'velocidade_kmh', 'dispersao_kmh']
     prefix.parent.mkdir(parents=True, exist_ok=True)
     results = {track_id: evaluate(items) for track_id, items in grouped.items()}
     with track_out.open('w', newline='', encoding='utf-8') as f:
