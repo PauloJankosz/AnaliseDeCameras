@@ -1,0 +1,3 @@
+metodo,track_id,arquivo_1,linha_1,frame_1,sentido_1,arquivo_2,linha_2,frame_2,sentido_2,delta_s
+classico,173,results/cam34_classico_negativo_positivo_eventos.csv,13,1177,negativo-positivo,results/cam34_classico_positivo_negativo_eventos.csv,5,1178,positivo-negativo,0.06629999999999825
+classico,371,results/cam34_classico_negativo_positivo_eventos.csv,18,1942,negativo-positivo,results/cam34_classico_positivo_negativo_eventos.csv,19,1946,positivo-negativo,0.1991000000000014

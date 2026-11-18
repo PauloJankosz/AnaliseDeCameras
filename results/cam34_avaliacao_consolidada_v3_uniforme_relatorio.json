@@ -1,0 +1,303 @@
+{
+  "criterios": {
+    "tolerancia_s": 0.5,
+    "associacao": "associação temporal inicial de máxima cardinalidade e menor soma de diferenças; correções pontuais confirmadas visualmente, sem reotimização posterior",
+    "direcao_manual": "desconhecida; não é usada na associação",
+    "classes": "matriz condicionada aos pares com ambas as classes conhecidas; indeterminados separados",
+    "duplicidades": "mesmo track_id em séries distintas é candidato, sem remoção automática",
+    "protocolo": "tolerância uniforme sem exceções"
+  },
+  "entradas": {
+    "manual": {
+      "arquivo": "data/annotations/cam34_manual_revisado.csv",
+      "sha256": "e64cc32c42cdfef0a3d7852a095940377a05bdc2fe38a3eab71d231e204a3381"
+    },
+    "tempos": {
+      "arquivo": "data/clips/cam34_20261118_111459_tempos.csv",
+      "sha256": "1ce1ed8d6016b90dad6b440e1d29d6032c99abd85ed88b9f9f6ddb88a6844631"
+    },
+    "metodos": {
+      "yolo": [
+        {
+          "arquivo": "results/cam34_yolo_negativo_positivo_eventos.csv",
+          "sha256": "5a9d8007315dfaf7838851d8ffb341880d9606fdff605edb3bd29dfe37bb80ae"
+        },
+        {
+          "arquivo": "results/cam34_yolo_positivo_negativo_eventos.csv",
+          "sha256": "301c087bda3c8e4b4b014829174d41ec5a0f235fcb38f161d3e1ecc652777bd1"
+        }
+      ],
+      "classico": [
+        {
+          "arquivo": "results/cam34_classico_negativo_positivo_eventos.csv",
+          "sha256": "fd6f4ccdb0e81f05b515890c40546f33a79654699e804c09c6594d130374f959"
+        },
+        {
+          "arquivo": "results/cam34_classico_positivo_negativo_eventos.csv",
+          "sha256": "0a0c6eefb0bcec35ec6fee78054f6eae1419010c30e7ac501879ab4e7df9623b"
+        }
+      ]
+    },
+    "correcoes": {
+      "arquivo": "results/cam34_avaliacao_consolidada_v3_uniforme_correcoes.json",
+      "sha256": "4d3b2d39e6255c3086b81660d8b735e8e0c13ee82b146b0ded2a11f19302764a"
+    }
+  },
+  "metodos": {
+    "yolo": {
+      "eventos": {
+        "tp": 20,
+        "fp": 7,
+        "fn": 14,
+        "precisao": 0.7407407407407407,
+        "recall": 0.5882352941176471,
+        "f1": 0.6557377049180327,
+        "total_manual": 34,
+        "total_previsto": 27,
+        "erro_absoluto_contagem": 7,
+        "erro_relativo_contagem": 0.20588235294117646
+      },
+      "classes": {
+        "matriz_referencia_por_predicao": {
+          "carro": {
+            "carro": 14,
+            "moto": 0,
+            "onibus": 0,
+            "caminhao": 0
+          },
+          "moto": {
+            "carro": 0,
+            "moto": 0,
+            "onibus": 0,
+            "caminhao": 0
+          },
+          "onibus": {
+            "carro": 0,
+            "moto": 0,
+            "onibus": 0,
+            "caminhao": 0
+          },
+          "caminhao": {
+            "carro": 1,
+            "moto": 0,
+            "onibus": 1,
+            "caminhao": 3
+          }
+        },
+        "por_classe": {
+          "carro": {
+            "tp": 14,
+            "fp": 1,
+            "fn": 0,
+            "precisao": 0.9333333333333333,
+            "recall": 1.0,
+            "f1": 0.9655172413793104
+          },
+          "moto": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precisao": null,
+            "recall": null,
+            "f1": null
+          },
+          "onibus": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 0,
+            "precisao": 0.0,
+            "recall": null,
+            "f1": 0.0
+          },
+          "caminhao": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 2,
+            "precisao": 1.0,
+            "recall": 0.6,
+            "f1": 0.75
+          }
+        },
+        "pares_com_ambas_classes_conhecidas": 19,
+        "referencia_indeterminada": 0,
+        "predicao_indeterminada_com_referencia": 1,
+        "cobertura_predicao_nos_pares": 0.95
+      },
+      "velocidade": {
+        "pares_com_estimativa": 0,
+        "cobertura_nos_pares": 0.0
+      },
+      "ambiguidades_manuais": 6,
+      "ambiguidades_sentidos_distintos": 2,
+      "ambiguidades_sem_confirmacao_humana": 4,
+      "duplicidades_candidatas_mesmo_id": 0
+    },
+    "classico": {
+      "eventos": {
+        "tp": 24,
+        "fp": 15,
+        "fn": 10,
+        "precisao": 0.6153846153846154,
+        "recall": 0.7058823529411765,
+        "f1": 0.6575342465753424,
+        "total_manual": 34,
+        "total_previsto": 39,
+        "erro_absoluto_contagem": 5,
+        "erro_relativo_contagem": 0.14705882352941177
+      },
+      "classes": {
+        "matriz_referencia_por_predicao": {
+          "carro": {
+            "carro": 5,
+            "moto": 0,
+            "onibus": 0,
+            "caminhao": 0
+          },
+          "moto": {
+            "carro": 0,
+            "moto": 3,
+            "onibus": 0,
+            "caminhao": 0
+          },
+          "onibus": {
+            "carro": 0,
+            "moto": 0,
+            "onibus": 0,
+            "caminhao": 0
+          },
+          "caminhao": {
+            "carro": 1,
+            "moto": 0,
+            "onibus": 0,
+            "caminhao": 0
+          }
+        },
+        "por_classe": {
+          "carro": {
+            "tp": 5,
+            "fp": 1,
+            "fn": 0,
+            "precisao": 0.8333333333333334,
+            "recall": 1.0,
+            "f1": 0.9090909090909091
+          },
+          "moto": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "precisao": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "onibus": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 0,
+            "precisao": null,
+            "recall": null,
+            "f1": null
+          },
+          "caminhao": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1,
+            "precisao": null,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "pares_com_ambas_classes_conhecidas": 9,
+        "referencia_indeterminada": 0,
+        "predicao_indeterminada_com_referencia": 15,
+        "cobertura_predicao_nos_pares": 0.375
+      },
+      "velocidade": {
+        "pares_com_estimativa": 0,
+        "cobertura_nos_pares": 0.0
+      },
+      "ambiguidades_manuais": 11,
+      "ambiguidades_sentidos_distintos": 2,
+      "ambiguidades_sem_confirmacao_humana": 9,
+      "duplicidades_candidatas_mesmo_id": 2
+    }
+  },
+  "correcoes_confirmadas": [
+    {
+      "metodo": "yolo",
+      "id_manual": "M033",
+      "arquivo_origem": "results/cam34_yolo_positivo_negativo_eventos.csv",
+      "linha_origem": 16,
+      "track_id": "701",
+      "frame": 2107,
+      "confirmacao": "Anotador humano confirmou por inspeção visual: caminhão escuro cruza primeiro.",
+      "antes": {
+        "arquivo_origem": "results/cam34_yolo_negativo_positivo_eventos.csv",
+        "linha_origem": 13,
+        "track_id": "594",
+        "frame": 2104
+      },
+      "frame_manual": "2099",
+      "tempo_manual_s": 104.4397,
+      "tempo_automatico_s": 104.8379,
+      "delta_s": 0.3982000000000028
+    },
+    {
+      "metodo": "yolo",
+      "id_manual": "M034",
+      "arquivo_origem": "results/cam34_yolo_negativo_positivo_eventos.csv",
+      "linha_origem": 13,
+      "track_id": "594",
+      "frame": 2104,
+      "confirmacao": "Anotador humano confirmou por inspeção visual: carro branco cruza depois.",
+      "antes": {
+        "arquivo_origem": "results/cam34_yolo_positivo_negativo_eventos.csv",
+        "linha_origem": 16,
+        "track_id": "701",
+        "frame": 2107
+      },
+      "frame_manual": "2107",
+      "tempo_manual_s": 104.8379,
+      "tempo_automatico_s": 104.7051,
+      "delta_s": -0.13280000000000314
+    },
+    {
+      "metodo": "classico",
+      "id_manual": "M033",
+      "arquivo_origem": "results/cam34_classico_positivo_negativo_eventos.csv",
+      "linha_origem": 22,
+      "track_id": "377",
+      "frame": 2111,
+      "confirmacao": "Anotador humano confirmou por inspeção visual: caminhão escuro cruza primeiro. Identidade confirmada, mas evento fora de 0,5 s; sem par no protocolo uniforme.",
+      "sem_par": true,
+      "antes": {
+        "arquivo_origem": "results/cam34_classico_negativo_positivo_eventos.csv",
+        "linha_origem": 19,
+        "track_id": "372",
+        "frame": 2104
+      },
+      "frame_manual": "2099",
+      "tempo_manual_s": 104.4397,
+      "tempo_automatico_s": null,
+      "delta_s": null
+    },
+    {
+      "metodo": "classico",
+      "id_manual": "M034",
+      "arquivo_origem": "results/cam34_classico_negativo_positivo_eventos.csv",
+      "linha_origem": 19,
+      "track_id": "372",
+      "frame": 2104,
+      "confirmacao": "Anotador humano confirmou por inspeção visual: carro branco cruza depois.",
+      "antes": {
+        "arquivo_origem": "results/cam34_classico_positivo_negativo_eventos.csv",
+        "linha_origem": 22,
+        "track_id": "377",
+        "frame": 2111
+      },
+      "frame_manual": "2107",
+      "tempo_manual_s": 104.8379,
+      "tempo_automatico_s": 104.7051,
+      "delta_s": -0.13280000000000314
+    }
+  ]
+}

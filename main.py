@@ -37,7 +37,7 @@ def cmd_classico(args):
         choose_roi=args.selecionar_roi, min_area=args.min_area,
         max_distance=args.max_distancia, warmup=args.aquecimento,
         max_missing=args.max_ausencia, max_frames=args.max_quadros,
-        show=args.mostrar, show_mask=args.mostrar_mascara)
+        show=args.mostrar, show_mask=args.mostrar_mascara, num_rois=args.quantidade_rois)
     print(f"Processados {info['frames_processados']} quadros; "
           f"{info['deteccoes_registradas']} detecções registradas; "
           f"{info['ids_criados']} IDs criados (não é contagem de veículos).")
@@ -94,6 +94,13 @@ def cmd_anotar_manual(args):
         print(f'Anotações salvas em {path}')
 
 
+def cmd_revisar_classes(args):
+    from rodovia.manual_annotation import review_classes
+    path = review_classes(args.video, args.manual, args.linha, args.saida)
+    if path:
+        print(f'Anotações revisadas salvas em {path}')
+
+
 def cmd_avaliar_eventos(args):
     from rodovia.evaluate import evaluate_files
     methods = {}
@@ -108,6 +115,16 @@ def cmd_avaliar_eventos(args):
 def cmd_avaliar_lote(args):
     from rodovia.batch_evaluate import run_batch
     print(f'Relatórios em {run_batch(args.manifesto, args.saida)}')
+
+
+def cmd_avaliar_consolidado(args):
+    from rodovia.consolidated_evaluation import evaluate_consolidated
+    methods = {}
+    for name, path in args.metodo:
+        methods.setdefault(name, []).append(path)
+    for path in evaluate_consolidated(args.manual, args.tempos, methods, args.tolerancia, args.saida,
+                                      corrections_path=args.correcoes):
+        print(path)
 
 def build_parser():
     parser = argparse.ArgumentParser(description='Análise de veículos nas câmeras do DER-SP')
@@ -137,6 +154,7 @@ def build_parser():
     cls.add_argument('--saida', help='caminho do MP4 de saída (padrão: results/)')
     cls.add_argument('--roi', help='JSON com polígono de região de interesse')
     cls.add_argument('--selecionar-roi', action='store_true', help='clicar polígono da pista e salvar JSON')
+    cls.add_argument('--quantidade-rois', type=int, default=1, help='número de regiões independentes a selecionar (padrão: 1)')
     cls.add_argument('--min-area', type=float, default=150, help='área mínima do contorno em px²')
     cls.add_argument('--max-distancia', type=float, default=65, help='distância máxima de associação em pixels')
     cls.add_argument('--aquecimento', type=int, default=30, help='quadros iniciais de adaptação do MOG2')
@@ -191,6 +209,13 @@ def build_parser():
     manual.add_argument('--saida', required=True)
     manual.set_defaults(func=cmd_anotar_manual)
 
+    review = sub.add_parser('revisar-classes', help='revisa classes de anotações manuais existentes')
+    review.add_argument('video', help='vídeo original')
+    review.add_argument('--manual', required=True, help='CSV manual original')
+    review.add_argument('--linha', required=True, help='JSON da linha de contagem')
+    review.add_argument('--saida', required=True, help='novo CSV, sem sobrescrever o original')
+    review.set_defaults(func=cmd_revisar_classes)
+
     evaluation = sub.add_parser('avaliar-eventos', help='compara eventos com anotações manuais')
     evaluation.add_argument('--manual', required=True)
     evaluation.add_argument('--tempos', required=True)
@@ -198,6 +223,15 @@ def build_parser():
     evaluation.add_argument('--tolerancia', type=float, required=True, help='tolerância temporal em segundos')
     evaluation.add_argument('--saida', required=True, help='prefixo dos relatórios novos')
     evaluation.set_defaults(func=cmd_avaliar_eventos)
+    consolidated = sub.add_parser('avaliar-eventos-consolidados', help='avalia séries de ambos os sentidos por detector')
+    consolidated.add_argument('--manual', required=True)
+    consolidated.add_argument('--tempos', required=True)
+    consolidated.add_argument('--metodo', nargs=2, action='append', required=True, metavar=('NOME', 'CSV'),
+                              help='repita o mesmo nome para reunir séries de um detector')
+    consolidated.add_argument('--tolerancia', type=float, required=True)
+    consolidated.add_argument('--correcoes', help='JSON de permutações de associações confirmadas visualmente')
+    consolidated.add_argument('--saida', required=True, help='prefixo novo dos relatórios')
+    consolidated.set_defaults(func=cmd_avaliar_consolidado)
     batch = sub.add_parser('avaliar-lote', help='avalia resultados existentes de múltiplas gravações')
     batch.add_argument('manifesto', help='JSON do lote; caminhos relativos ao próprio manifesto')
     batch.add_argument('--saida', required=True, help='diretório novo para relatórios')

@@ -7,10 +7,12 @@ import time
 from pathlib import Path
 
 import cv2
+import numpy as np
 
 from .detectors.classic import ClassicDetector
 from .tracker import CentroidTracker
 from .classify import classify_classic
+from .roi import load_roi, roi_mask, validate_polygon
 
 
 def default_roi_path(source):
@@ -20,19 +22,16 @@ def default_roi_path(source):
 
 
 def _load_roi(path, width, height):
-    data = json.loads(Path(path).read_text(encoding='utf-8'))
-    if [width, height] != [data.get('width'), data.get('height')]:
-        raise ValueError(f'ROI {path}: resolução do vídeo diferente da configuração')
-    polygon = data.get('polygon', [])
-    if len(polygon) < 3:
-        raise ValueError('A ROI precisa conter três ou mais pontos')
-    return polygon
+    return load_roi(path, width, height)
 
 
-def select_roi(frame, path):
-    """Clique esquerdo adiciona ponto; Enter confirma; r reinicia; Esc cancela."""
-    polygon = []
-    title = 'Selecionar pista: clique pontos | Enter salvar | r limpar | Esc cancelar'
+def select_roi(frame, path, num_polygons=1):
+    """Enter confirma cada região; grava somente após todas serem validadas."""
+    if num_polygons < 1:
+        raise ValueError('A quantidade de regiões deve ser positiva')
+    polygons, polygon = [], []
+    message = ''
+    title = 'ROI: clique | Enter confirma | direito desfaz | r limpa | u anterior | Esc cancela'
 
     def on_mouse(event, x, y, _flags, _userdata):
         if event == cv2.EVENT_LBUTTONDOWN:
@@ -45,6 +44,9 @@ def select_roi(frame, path):
     try:
         while True:
             preview = frame.copy()
+            for completed in polygons:
+                pts = np.asarray(completed, dtype=np.int32)
+                cv2.polylines(preview, [pts], True, (0, 255, 0), 2)
             if polygon:
                 pts = [(int(x), int(y)) for x, y in polygon]
                 for p in pts:
@@ -53,19 +55,40 @@ def select_roi(frame, path):
                     cv2.line(preview, a, b, (0, 255, 255), 2)
                 if len(pts) >= 3:
                     cv2.line(preview, pts[-1], pts[0], (0, 255, 255), 1)
+            cv2.rectangle(preview, (0, 0), (preview.shape[1] - 1, 44), (0, 0, 0), -1)
+            cv2.putText(preview, f'Regiao {len(polygons)+1}/{num_polygons} | Enter confirma | Esc cancela',
+                        (5, 17), cv2.FONT_HERSHEY_SIMPLEX, .42, (255, 255, 255), 1)
+            cv2.putText(preview, message, (5, 36), cv2.FONT_HERSHEY_SIMPLEX, .4, (0, 180, 255), 1)
             cv2.imshow(title, preview)
             key = cv2.waitKey(30) & 0xFF
-            if key in (13, 10) and len(polygon) >= 3:
-                path = Path(path)
-                path.parent.mkdir(parents=True, exist_ok=True)
+            if key in (13, 10):
                 height, width = frame.shape[:2]
-                path.write_text(json.dumps({
-                    'width': width, 'height': height, 'polygon': polygon
-                }, indent=2), encoding='utf-8')
-                return polygon
+                try:
+                    validated = validate_polygon(polygon, width, height)
+                except ValueError as exc:
+                    message = 'Poligono invalido: veja terminal'
+                    print(f'Polígono {len(polygons)+1} inválido: {exc}')
+                    continue
+                polygons.append(validated)
+                polygon.clear()
+                message = ''
+                if len(polygons) == num_polygons:
+                    path = Path(path)
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    data = {'width': width, 'height': height}
+                    data['polygon' if num_polygons == 1 else 'polygons'] = polygons[0] if num_polygons == 1 else polygons
+                    path.write_text(json.dumps(data, indent=2), encoding='utf-8')
+                    return polygons
             if key == ord('r'):
                 polygon.clear()
-            if key == 27:
+                message = ''
+            if key == ord('u') and polygons:
+                if polygon:
+                    message = 'Limpe a regiao atual com r antes de voltar'
+                else:
+                    polygon[:] = polygons.pop()
+                    message = ''
+            if key == 27 or cv2.getWindowProperty(title, cv2.WND_PROP_VISIBLE) < 1:
                 raise RuntimeError('Seleção da região cancelada')
     finally:
         cv2.destroyWindow(title)
@@ -90,9 +113,9 @@ def load_frame_times(video_path):
     return times
 
 
-def _annotate(frame, detections, tracker, polygon, frame_index):
+def _annotate(frame, detections, tracker, polygons, frame_index):
     output = frame.copy()
-    if polygon:
+    for polygon in polygons or []:
         points = [(int(x), int(y)) for x, y in polygon]
         for a, b in zip(points, points[1:] + points[:1]):
             cv2.line(output, a, b, (0, 220, 255), 2)
@@ -117,7 +140,7 @@ def _annotate(frame, detections, tracker, polygon, frame_index):
 
 def run(source, output=None, roi_path=None, choose_roi=False, min_area=150,
         max_distance=65, warmup=30, max_missing=10, max_frames=None,
-        show=False, show_mask=False):
+        show=False, show_mask=False, num_rois=1):
     source = Path(source)
     if not source.is_file():
         raise FileNotFoundError(f'Vídeo não encontrado: {source}')
@@ -140,13 +163,19 @@ def run(source, output=None, roi_path=None, choose_roi=False, min_area=150,
             raise ValueError('FPS inválido no vídeo; informe um arquivo MP4 válido')
         config_path = Path(roi_path) if roi_path else default_roi_path(source)
         if choose_roi:
-            polygon = select_roi(first_frame, config_path)
+            polygons = select_roi(first_frame, config_path, num_rois)
         elif config_path.exists():
-            polygon = _load_roi(config_path, width, height)
+            polygons = _load_roi(config_path, width, height)
         else:
-            polygon = None
+            polygons = None
             print(f'AVISO: sem máscara ROI ({config_path}); analisando a imagem inteira.')
-        detector = ClassicDetector(min_area=min_area, warmup=warmup, roi_polygon=polygon)
+        detector = ClassicDetector(min_area=min_area, warmup=warmup,
+                                   roi_polygon=polygons[0] if polygons else None)
+        if polygons and len(polygons) > 1:
+            # Fornece ao detector a união já rasterizada usando o cache existente;
+            # o código de detecção permanece inalterado.
+            detector._roi_mask = roi_mask(polygons, width, height)
+            detector._roi_shape = (height, width)
         tracker = CentroidTracker(max_distance=max_distance, max_missing=max_missing)
         times = load_frame_times(source)
         out = Path(output) if output else Path('results') / f'{source.stem}_classico.mp4'
@@ -175,7 +204,7 @@ def run(source, output=None, roi_path=None, choose_roi=False, min_area=150,
                                   x1, y1, x2, y2, f'{cx:.2f}', f'{cy:.2f}',
                                   classify_classic(item.bbox, (width, height))])
                     rows += 1
-                overlay = _annotate(frame, detections, tracker, polygon, frame_index)
+                overlay = _annotate(frame, detections, tracker, polygons, frame_index)
                 writer.write(overlay)
                 if show:
                     cv2.imshow('Etapa 4 - rastreamento classico (q = sair)', overlay)
@@ -198,7 +227,7 @@ def run(source, output=None, roi_path=None, choose_roi=False, min_area=150,
             'fps_processamento': round(frame_index / max(time.perf_counter() - start, 1e-9), 2),
             'deteccoes_registradas': rows, 'quadros_com_deteccao': seen_detection_frames,
             'ids_criados': tracker.next_id - 1,
-            'roi': str(config_path) if polygon else None,
+            'roi': str(config_path) if polygons else None,
             'video_saida': str(out), 'csv_trilhas': str(csv_path),
             'aviso': 'IDs não equivalem a veículos contados. Classes são heurísticas experimentais; '
                      'caixas ambíguas são indeterminadas. Não produz velocidade.'

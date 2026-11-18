@@ -71,3 +71,9 @@ O detalhamento por ID está em `results/cam32_diagnostico_latencia_velocidade.cs
 - Validar a geometria e a velocidade contra medidas independentes de campo, investigar a instabilidade da homografia e ampliar a cobertura com referências reais; sem extrapolação não validada nem ajuste por velocidades esperadas.
 - Investigar fragmentação de IDs, caixas parciais/agrupadas e sensibilidade da linha, timestamps e associação temporal. A calibração e o posicionamento da câmera podem mudar entre gravações.
 - Avaliar demonstração em tempo real, desempenho e robustez; a gravação e o processamento offline existem, mas uma demonstração completa ao vivo não está comprovada.
+
+## Atualização de encerramento experimental
+
+Os experimentos finais agora incluem a câmera 34. Para os resultados conferidos e a distinção entre v2, v3 uniforme e v3 auditada, consulte [RESULTADOS_FINAIS.md](RESULTADOS_FINAIS.md). A avaliação principal é a v3 uniforme de 0,5 s, após correções visuais pontuais; ainda existem ambiguidades. A velocidade da câmera 34 não tem calibração validada, e a da câmera 32 continua experimental, sem referência externa. Não foram feitas novas tentativas de calibração como parte do encerramento.
+
+Os comandos, vídeos locais, requisitos de reprodução e pontos de revisão para Paulo estão em [REVISAO_PAULO.md](REVISAO_PAULO.md).

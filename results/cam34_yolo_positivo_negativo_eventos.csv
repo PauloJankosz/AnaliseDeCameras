@@ -1,0 +1,16 @@
+track_id,frame,tempo_s,sentido,classe
+24,193,9.5880,positivo-negativo,carro
+117,747,37.1577,positivo-negativo,caminhao
+306,1228,61.1112,positivo-negativo,caminhao
+309,1255,62.4382,positivo-negativo,carro
+332,1342,66.7844,positivo-negativo,caminhao
+358,1375,68.4101,positivo-negativo,carro
+430,1511,75.1780,positivo-negativo,onibus
+472,1628,81.0171,positivo-negativo,indeterminado
+483,1661,82.6428,positivo-negativo,carro
+519,1761,87.6192,positivo-negativo,carro
+556,1816,90.3729,positivo-negativo,carro
+564,1855,92.2971,positivo-negativo,carro
+614,1945,96.7760,positivo-negativo,carro
+628,1997,99.3637,positivo-negativo,carro
+701,2107,104.8379,positivo-negativo,caminhao

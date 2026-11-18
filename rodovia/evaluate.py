@@ -103,8 +103,17 @@ def load_automatic(path, times):
     return records
 
 
-def assess(manual, automatic, tolerance):
-    pairs = match_events(manual, automatic, tolerance)
+def assess(manual, automatic, tolerance, pairs=None, exceptions=frozenset()):
+    if pairs is None:
+        pairs = match_events(manual, automatic, tolerance)
+    else:
+        match_events([], [], tolerance)
+        if (len({i for i, _ in pairs}) != len(pairs) or len({j for _, j in pairs}) != len(pairs)
+                or any(i < 0 or i >= len(manual) or j < 0 or j >= len(automatic)
+                       or (abs(manual[i]['time'] - automatic[j]['time']) > tolerance + 1e-12
+                           and (i, j) not in exceptions)
+                       for i, j in pairs)):
+            raise ValueError('Pares inválidos, repetidos ou fora da tolerância')
     matched_m, matched_a = {i for i, _ in pairs}, {j for _, j in pairs}
     matrix = {m: {a: 0 for a in CLASSES} for m in CLASSES}
     class_missing_ref = class_missing_pred = 0

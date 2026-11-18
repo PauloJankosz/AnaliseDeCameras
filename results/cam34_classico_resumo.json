@@ -1,0 +1,20 @@
+{
+  "etapa": 4,
+  "metodo": "MOG2 + centroide",
+  "fonte": "data/clips/cam34_20261118_111459.mp4",
+  "frames_processados": 2413,
+  "resolucao": [
+    1280,
+    1024
+  ],
+  "fps_mp4": 30.0,
+  "timestamp_origem": "CSV da gravação",
+  "fps_processamento": 134.59,
+  "deteccoes_registradas": 8089,
+  "quadros_com_deteccao": 2109,
+  "ids_criados": 385,
+  "roi": "config/mascaras/cam34.json",
+  "video_saida": "results/cam34_classico.mp4",
+  "csv_trilhas": "results/cam34_classico_tracks.csv",
+  "aviso": "IDs não equivalem a veículos contados. Classes são heurísticas experimentais; caixas ambíguas são indeterminadas. Não produz velocidade."
+}

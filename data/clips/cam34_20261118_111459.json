@@ -1,0 +1,26 @@
+{
+  "video": "cam34_20261118_111459.mp4",
+  "fonte": "34",
+  "camera": {
+    "id": 34,
+    "rodovia": "SP 354",
+    "km": "KM 075+400",
+    "nome": "Edgar Máximo Zambotto",
+    "local": "JARINÚ",
+    "lat": -23.078989,
+    "lng": -46.700371,
+    "status": 1,
+    "sentido": "CAMPO LIMPO PAULISTA"
+  },
+  "inicio": "2026-11-18T11:14:59",
+  "resolucao": [
+    1280,
+    1024
+  ],
+  "quadros": 2413,
+  "duracao_s": 120.03,
+  "fps_nominal": 30.0,
+  "fps_efetivo": 20.09,
+  "quadros_perdidos": 1189,
+  "reconexoes": 0
+}

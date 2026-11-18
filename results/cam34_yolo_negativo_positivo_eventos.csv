@@ -1,0 +1,13 @@
+track_id,frame,tempo_s,sentido,classe
+76,726,36.1292,negativo-positivo,carro
+111,793,39.4469,negativo-positivo,carro
+96,937,46.6130,negativo-positivo,indeterminado
+209,981,48.8027,negativo-positivo,caminhao
+188,1014,50.4615,negativo-positivo,carro
+211,1050,52.2531,negativo-positivo,carro
+221,1064,52.9498,negativo-positivo,carro
+200,1124,55.9356,negativo-positivo,caminhao
+287,1178,58.6229,negativo-positivo,carro
+294,1288,64.0971,negativo-positivo,carro
+515,1876,93.3588,negativo-positivo,carro
+594,2104,104.7051,negativo-positivo,carro

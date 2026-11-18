@@ -11,22 +11,25 @@ import numpy as np
 
 from .classic_stage4 import default_roi_path, _load_roi, load_frame_times
 from .detectors.yolo import YOLOByteTrackDetector
+from .roi import contains
 
 
 def is_inside_roi(det, polygon):
     """Usa o contato estimado com o asfalto (centro da base), não o centro da caixa."""
     if polygon is None:
         return True
-    points = np.asarray(polygon, dtype=np.float32).reshape(-1, 1, 2)
+    # Aceita também o formato legado usado diretamente por clientes externos.
+    polygons = [polygon] if len(polygon) and isinstance(polygon[0][0], (int, float)) else polygon
     x, y = det.foot
-    return cv2.pointPolygonTest(points, (float(x), float(y) - 1.0), False) >= 0
+    return contains(polygons, (float(x), float(y) - 1.0))
 
 
 def annotate(frame, detections, polygon, paths, frame_index):
     out = frame.copy()
     if polygon is not None:
-        pts = np.asarray(polygon, dtype=np.int32).reshape((-1, 1, 2))
-        cv2.polylines(out, [pts], True, (0, 220, 255), 2)
+        for region in polygon:
+            pts = np.asarray(region, dtype=np.int32).reshape((-1, 1, 2))
+            cv2.polylines(out, [pts], True, (0, 220, 255), 2)
     for det in detections:
         x1, y1, x2, y2 = det.bbox
         cv2.rectangle(out, (x1, y1), (x2, y2), (40, 230, 65), 2)
