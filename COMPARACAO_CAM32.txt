@@ -1,0 +1,60 @@
+Registro histórico da comparação dos vídeos de two_line_speed.
+Para o fluxo integrado atual, usar rodovia.comparar conforme README.md.
+As quantidades de testes e estimativas abaixo pertencem a esta etapa.
+
+Comparação visual da câmera 32
+
+Gerador independente: rodovia.compare_two_line.
+Saída: results/cam32_comparacao_mog2_vs_yolo.mp4.
+MOG2 + centroide à esquerda; YOLO11 + ByteTrack à direita.
+
+Comando (executar na raiz; o nome de saída deve estar livre):
+.venv/bin/python -m rodovia.compare_two_line --classico results/cam32_duas_linhas_classico_video.mp4 --yolo results/cam32_duas_linhas_yolo_video.mp4 --tempos data/clips/cam32_20261115_084329_tempos.csv --saida results/cam32_comparacao_mog2_vs_yolo_repro.mp4
+
+O nome sem _repro foi usado na entrega. Nenhuma saída existente é sobrescrita.
+O JSON de mesmo nome registra hashes, dimensões, FPS e verificações.
+
+A composição copia os dois quadros de índice i para o mesmo quadro de saída,
+sem redimensionamento, corte, duplicação, interpolação ou deslocamento temporal.
+Cada painel original mantém 704x480; uma faixa superior de 48 pixels identifica
+os métodos. Saída: 1408x528, 661 quadros, 25 FPS. Os painéis originais começam
+em y=48. As duas linhas, IDs, classes, estimativas e avisos são preservados.
+Contagem acumulada não é adicionada: IDs de trajetória não são contagens de
+veículos, e esta composição não importa os eventos de contagem final.
+
+Sincronização:
+- O gerador individual two_line_speed grava um quadro por quadro original.
+- Ambos os demonstrativos e o original possuem 661 quadros, 704x480 e 25 FPS.
+- A composição exige igualdade pixel a pixel da faixa superior de 48 pixels
+  dos vídeos decodificados em cada índice. Essa faixa contém índice e tempo
+  real CSV, idênticos nos dois demonstrativos. Divergência aborta e limpa saídas.
+- Exige quantidades iguais de quadros e quantidade igual à do CSV validado.
+- Nesta entrega, uma regeneração temporária com two_line_speed, usando o vídeo
+  original e as trajetórias existentes, produziu demonstrativos idênticos byte
+  a byte aos dois arquivos de entrada. Isso confirma sua proveniência e o uso
+  da regra causal que exibe velocidade apenas após a segunda confirmação.
+- A saída é integralmente decodificada para conferir resolução e integridade.
+
+A checagem do painel pressupõe entradas produzidas por two_line_speed. Não é
+um sincronizador genérico para vídeos arbitrários: não faz OCR nem comprova
+que imagens com um painel adulterado representam o instante declarado. Para
+outros materiais, regenere os demonstrativos a partir da mesma gravação.
+
+A reprodução dura 26,44 segundos. O tempo real da captura vai de 0 a
+30,0163 segundos e aparece nos painéis. A codificação a 25 FPS preserva os
+índices, mas não reproduz as lacunas de captura em tempo real. Não usar o
+relógio do player para calcular velocidade. Ambos os lados mantêm o mesmo
+instante original em todos os quadros.
+
+Validação:
+.venv/bin/python -m unittest discover -s tests -v
+81 testes aprovados: 77 existentes e quatro novos, cobrindo layout, preservação,
+recusa de sobrescrita, deslocamento temporal, entrada truncada e divergência
+na quantidade de timestamps. Prévia de apresentação no quadro original 60.
+
+As estimativas continuam exploratórias: 17,05 m é hipótese de distância comum,
+a orientação transversal e os percursos por faixa não foram validados. A
+composição preserva os 11 resultados MOG2 e 12 YOLO sem calcular novos valores.
+A legibilidade deve ser avaliada na resolução nativa; reduzir a comparação
+para uma janela estreita reduz também o texto das caixas. O MP4 é recodificado
+com mp4v e pode exigir um player com suporte a esse codec; não há trilha de áudio.

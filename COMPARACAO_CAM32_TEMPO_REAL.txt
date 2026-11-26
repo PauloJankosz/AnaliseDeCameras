@@ -1,0 +1,43 @@
+Registro histórico da comparação dos vídeos de two_line_speed.
+Para o fluxo integrado atual, usar rodovia.comparar conforme README.md.
+As quantidades de testes e estimativas abaixo pertencem a esta etapa.
+
+Reprodução do comparativo no tempo da captura
+
+A saída anterior tinha 661/25 = 26,44 s porque gravava um quadro por índice
+original, sem representar as lacunas dos timestamps. O CSV registra os índices
+0 a 660, de 0 a 30,0163 s, com intervalos próximos de 40 e 80 ms.
+
+A opção --tempo-real em rodovia.compare_two_line usa grade constante de 25 FPS.
+No instante k/25 seleciona o último índice cujo timestamp não excede esse
+instante. Repete o quadro composto inteiro; não cria detecções, posições ou
+movimento intermediários. Os painéis continuam sincronizados. Os tempos
+mostrados no painel são os da captura do quadro retido, não os do player.
+
+Comando reproduzível na raiz (o nome de saída deve estar livre):
+.venv/bin/python -m rodovia.compare_two_line --classico results/cam32_duas_linhas_classico_video.mp4 --yolo results/cam32_duas_linhas_yolo_video.mp4 --tempos data/clips/cam32_20261115_084329_tempos.csv --saida results/cam32_comparacao_mog2_vs_yolo_tempo_real_repro.mp4 --tempo-real
+
+Entrega: results/cam32_comparacao_mog2_vs_yolo_tempo_real.mp4
+752 quadros, 1408x528, 25 FPS, duração 30,08 s. Os 661 índices originais são
+representados, com 91 repetições. Para incluir o último quadro (30,0163 s), ele
+aparece no slot 30,04 s e permanece até 30,08 s. O excedente total é 63,7 ms,
+inferior a dois períodos de saída. Nenhum quadro é antecipado; o atraso da
+amostragem é inferior a 40 ms. Não há interpolação de movimento.
+
+A opção sem --tempo-real mantém o comportamento anterior. Nenhum vídeo anterior
+é substituído; os CSVs de velocidade continuam iguais. Os 23 eventos calculados
+(11 MOG2 e 12 YOLO) foram auditados contra os slots: a primeira exibição elegível
+é posterior ou igual ao timestamp da confirmação do segundo cruzamento.
+O relatório JSON da saída contém o mapeamento de cada quadro de saída para seu
+índice original, hashes e parâmetros. O arquivo
+results/cam32_comparacao_tempo_real_validacao.json registra a auditoria de eventos
+e a preservação dos arquivos anteriores.
+
+Testes: .venv/bin/python -m unittest discover -s tests -v
+83 testes aprovados. Dois novos testes cobrem retenção em lacunas, duração,
+causalidade dos eventos e repetição sincronizada de ambos os painéis. A saída
+foi inteiramente decodificada para conferir resolução e quantidade de quadros.
+
+As velocidades permanecem exploratórias, com geometria e distância por faixa
+não validadas. Repetir quadros torna as lacunas visíveis como pausas e não
+recupera informação que não foi capturada.
