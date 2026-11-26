@@ -53,7 +53,7 @@ def annotate(frame, detections, polygon, paths, frame_index):
 
 def run(source, output=None, roi_path=None, ignore_roi=False, model_path='yolo11n.pt',
         conf=0.15, imgsz=640, device=None, max_frames=None, show=False,
-        detector=None):
+        detector=None, times_path=None):
     source = Path(source)
     if not source.is_file():
         raise FileNotFoundError(f'Vídeo não encontrado: {source}')
@@ -90,7 +90,7 @@ def run(source, output=None, roi_path=None, ignore_roi=False, model_path='yolo11
                 f'ROI não encontrada em {config}. Use a mesma ROI do MOG2 '
                 'ou --ignorar-roi para processar a imagem inteira.'
             )
-        timestamps = load_frame_times(source)
+        timestamps = load_frame_times(source, times_path)
         if timestamps is not None and max_frames is None:
             nframes = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
             if nframes > 0 and len(timestamps) != nframes:

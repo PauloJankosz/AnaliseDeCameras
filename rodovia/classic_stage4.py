@@ -94,7 +94,10 @@ def select_roi(frame, path, num_polygons=1):
         cv2.destroyWindow(title)
 
 
-def load_frame_times(video_path):
+def load_frame_times(video_path, times_path=None):
+    if times_path is not None:
+        from .speed import load_times
+        return load_times(times_path)
     path = Path(video_path)
     csv_path = path.with_name(f'{path.stem}_tempos.csv')
     if not csv_path.exists():
@@ -140,7 +143,7 @@ def _annotate(frame, detections, tracker, polygons, frame_index):
 
 def run(source, output=None, roi_path=None, choose_roi=False, min_area=150,
         max_distance=65, warmup=30, max_missing=10, max_frames=None,
-        show=False, show_mask=False, num_rois=1):
+        show=False, show_mask=False, num_rois=1, times_path=None):
     source = Path(source)
     if not source.is_file():
         raise FileNotFoundError(f'Vídeo não encontrado: {source}')
@@ -177,7 +180,7 @@ def run(source, output=None, roi_path=None, choose_roi=False, min_area=150,
             detector._roi_mask = roi_mask(polygons, width, height)
             detector._roi_shape = (height, width)
         tracker = CentroidTracker(max_distance=max_distance, max_missing=max_missing)
-        times = load_frame_times(source)
+        times = load_frame_times(source, times_path)
         out = Path(output) if output else Path('results') / f'{source.stem}_classico.mp4'
         out.parent.mkdir(parents=True, exist_ok=True)
         csv_path = out.with_name(out.stem + '_tracks.csv')
