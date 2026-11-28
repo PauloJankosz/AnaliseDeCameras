@@ -10,7 +10,7 @@ import subprocess
 from pathlib import Path
 
 from .evaluate import CLASSES, assess, evaluate_files, load_automatic, load_manual, ratio
-from .speed import load_times
+from .timestamps import load_times
 
 
 def file_info(path):
@@ -37,7 +37,7 @@ def runtime_info():
         except (OSError, subprocess.CalledProcessError):
             return None
     code = {}
-    for name in ('main.py', 'rodovia/batch_evaluate.py', 'rodovia/evaluate.py', 'rodovia/speed.py'):
+    for name in ('main.py', 'rodovia/batch_evaluate.py', 'rodovia/evaluate.py', 'rodovia/timestamps.py'):
         code[name] = file_info(root / name)['sha256']
     return {'python': platform.python_version(), 'pacotes': versions, 'git_commit': git('rev-parse', 'HEAD'),
             'git_status_porcelain': git('status', '--porcelain'), 'sha256_codigo_avaliacao': code}

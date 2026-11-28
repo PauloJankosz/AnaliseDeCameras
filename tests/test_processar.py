@@ -9,7 +9,7 @@ import cv2
 import numpy as np
 
 from rodovia import processar
-from rodovia.classic_stage4 import load_frame_times
+from rodovia.classic_pipeline import load_frame_times
 
 
 class ProcessarTests(unittest.TestCase):
@@ -72,8 +72,8 @@ class ProcessarTests(unittest.TestCase):
                 order.append('contar');return count(*a,**kw)
             def estimator(*a,**kw):
                 order.append('velocidade');return speed(*a,**kw)
-            with patch.object(processar.classic_stage4,'run',side_effect=stage), \
-                 patch.object(processar.yolo_stage6,'run',side_effect=stage), \
+            with patch.object(processar.classic_pipeline,'run',side_effect=stage), \
+                 patch.object(processar.yolo_pipeline,'run',side_effect=stage), \
                  patch.object(processar,'count_tracks',side_effect=counter), \
                  patch.object(processar.two_line_speed,'run',side_effect=estimator):
                 result=processar.run(video,32,'ambos',root/'out',times,command='teste')
@@ -90,7 +90,7 @@ class ProcessarTests(unittest.TestCase):
     def test_camera34_has_no_speed(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td);video,times=self.fixture(root,34)
-            with patch.object(processar.yolo_stage6,'run',side_effect=self.stage) as stage, \
+            with patch.object(processar.yolo_pipeline,'run',side_effect=self.stage) as stage, \
                  patch.object(processar.two_line_speed,'run') as speed:
                 result=processar.run(video,34,'yolo',root/'out',times)
             stage.assert_called_once();speed.assert_not_called()
@@ -101,7 +101,7 @@ class ProcessarTests(unittest.TestCase):
     def test_no_real_times_disables_speed(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td);video,_=self.fixture(root,with_times=False)
-            with patch.object(processar.classic_stage4,'run',side_effect=self.stage), \
+            with patch.object(processar.classic_pipeline,'run',side_effect=self.stage), \
                  patch.object(processar.two_line_speed,'run') as speed:
                 result=processar.run(video,32,'classico',root/'out')
             speed.assert_not_called()
@@ -125,7 +125,7 @@ class ProcessarTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td);video,times=self.fixture(root)
             times.write_text('quadro,tempo_s\n0,0\n1,0\n')
-            with patch.object(processar.classic_stage4,'run') as stage:
+            with patch.object(processar.classic_pipeline,'run') as stage:
                 with self.assertRaises(ValueError):
                     processar.run(video,32,'classico',root/'out',times)
             stage.assert_not_called()
@@ -134,7 +134,7 @@ class ProcessarTests(unittest.TestCase):
     def test_failure_manifest_preserves_partial_artifacts(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td);video,times=self.fixture(root)
-            with patch.object(processar.classic_stage4,'run',side_effect=RuntimeError('falha detector')):
+            with patch.object(processar.classic_pipeline,'run',side_effect=RuntimeError('falha detector')):
                 with self.assertRaises(RuntimeError):
                     processar.run(video,32,'classico',root/'out',times)
             self.assertEqual(json.load(open(root/'out'/'resumo.json'))['status'],'FALHOU')

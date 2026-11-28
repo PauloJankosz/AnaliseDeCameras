@@ -22,16 +22,8 @@ def cmd_gravar(args):
           f"{info['quadros_perdidos']} quadros perdidos")
 
 
-def cmd_calibrar(args):
-    from rodovia.calibration import calibrate
-    path = calibrate(args.fonte, args.largura, args.comprimento, args.nome)
-    if path:
-        print(f'Calibração salva em {path}')
-
-
-
 def cmd_classico(args):
-    from rodovia.classic_stage4 import run
+    from rodovia.classic_pipeline import run
     info = run(
         args.fonte, output=args.saida, roi_path=args.roi,
         choose_roi=args.selecionar_roi, min_area=args.min_area,
@@ -48,7 +40,7 @@ def cmd_classico(args):
 
 
 def cmd_yolo(args):
-    from rodovia.yolo_stage6 import run
+    from rodovia.yolo_pipeline import run
     info = run(
         args.fonte, output=args.saida, roi_path=args.roi,
         ignore_roi=args.ignorar_roi, model_path=args.modelo,
@@ -78,20 +70,27 @@ def cmd_contar(args):
     print(f'Total: {total}; eventos: {events}; vídeo: {args.saida}')
 
 
-def cmd_velocidade(args):
-    from rodovia.speed import run
-    paths = run(args.trilhas, args.tempos, args.calibracao, args.saida,
-                args.eventos, args.video, args.permitir_extrapolacao, args.min_pares)
-    for path in paths:
-        if path:
-            print(path)
-
-
 def cmd_anotar_manual(args):
     from rodovia.manual_annotation import annotate
     path = annotate(args.video, args.tempos, args.linha, args.saida)
     if path:
         print(f'Anotações salvas em {path}')
+
+
+def cmd_anotar_velocidade(args):
+    from rodovia.speed_reference import annotate
+    path = annotate(args.video, args.tempos, args.saida)
+    if path:
+        print(f'Referências salvas em {path}')
+
+
+def cmd_avaliar_velocidade(args):
+    from rodovia.speed_reference import evaluate
+    methods = dict(args.metodo)
+    if len(methods) != len(args.metodo):
+        raise ValueError('Método duplicado')
+    for path in evaluate(args.referencia, args.tempos, methods, args.saida, args.distancia_m, args.tolerancia):
+        print(path)
 
 
 def cmd_revisar_classes(args):
@@ -142,14 +141,7 @@ def build_parser():
     rec.add_argument('--mostrar', action='store_true', help='exibe o vídeo durante a gravação')
     rec.set_defaults(func=cmd_gravar)
 
-    cal = sub.add_parser('calibrar', help='marca pontos da pista e calcula a homografia para metros')
-    cal.add_argument('fonte', help='vídeo gravado ou id da câmera')
-    cal.add_argument('--largura', type=float, required=True, help='largura do retângulo marcado, em metros')
-    cal.add_argument('--comprimento', type=float, required=True, help='comprimento do retângulo, em metros')
-    cal.add_argument('--nome', help='nome do arquivo de calibração (padrão: cam<id>)')
-    cal.set_defaults(func=cmd_calibrar)
-
-    cls = sub.add_parser('classico', help='etapa 4: MOG2 + rastreamento por centroide')
+    cls = sub.add_parser('classico', help='MOG2 + rastreamento por centroide')
     cls.add_argument('fonte', help='caminho para um MP4 gravado')
     cls.add_argument('--saida', help='caminho do MP4 de saída (padrão: results/)')
     cls.add_argument('--roi', help='JSON com polígono de região de interesse')
@@ -164,7 +156,7 @@ def build_parser():
     cls.add_argument('--mostrar-mascara', action='store_true', help='também exibir máscara MOG2')
     cls.set_defaults(func=cmd_classico)
 
-    y = sub.add_parser('yolo', help='etapa 6: YOLO11 + ByteTrack')
+    y = sub.add_parser('yolo', help='YOLO11 + ByteTrack')
     y.add_argument('fonte', help='MP4 gravado')
     y.add_argument('--saida', help='caminho do MP4 gerado (padrao: results/)')
     y.add_argument('--roi', help='JSON de ROI (padrao: config/mascaras/cam<id>.json)')
@@ -192,22 +184,28 @@ def build_parser():
     count.add_argument('--min-observacoes-classe', type=int, default=3, help='mínimo de votos válidos por ID (padrão: 3)')
     count.add_argument('--concordancia-classe', type=float, default=0.7, help='proporção mínima de votos para a classe vencedora (padrão: 0.7)')
     count.set_defaults(func=cmd_contar)
-    speed = sub.add_parser('velocidade', help='estimativa experimental de velocidade a partir de trilhas')
-    speed.add_argument('trilhas', help='CSV de trajetórias')
-    speed.add_argument('--tempos', required=True, help='CSV de timestamps reais da captura')
-    speed.add_argument('--calibracao', required=True, help='JSON de homografia métrica experimental')
-    speed.add_argument('--saida', required=True, help='prefixo dos arquivos de saída novos')
-    speed.add_argument('--eventos', help='CSV de eventos de contagem para associação causal')
-    speed.add_argument('--video', help='vídeo original para visualizar estimativas causais')
-    speed.add_argument('--permitir-extrapolacao', action='store_true', help='inclui projeções fora do polígono de ajuste, sinalizadas como experimentais')
-    speed.add_argument('--min-pares', type=int, default=1, help='pares temporais mínimos (padrão histórico: 1)')
-    speed.set_defaults(func=cmd_velocidade)
     manual = sub.add_parser('anotar-manual', help='anota cruzamentos manualmente no vídeo original')
     manual.add_argument('video')
     manual.add_argument('--tempos', required=True)
     manual.add_argument('--linha', required=True)
     manual.add_argument('--saida', required=True)
     manual.set_defaults(func=cmd_anotar_manual)
+
+    ref = sub.add_parser('anotar-velocidade', help='marca à mão os cruzamentos de L1 e L2 de cada veículo (câmera 32)')
+    ref.add_argument('video', help='vídeo original da câmera 32')
+    ref.add_argument('--tempos', required=True)
+    ref.add_argument('--saida', required=True, help='CSV novo de referências')
+    ref.set_defaults(func=cmd_anotar_velocidade)
+
+    speed = sub.add_parser('avaliar-velocidade', help='compara as velocidades dos métodos com a referência manual')
+    speed.add_argument('--referencia', required=True, help='CSV gerado por anotar-velocidade')
+    speed.add_argument('--tempos', required=True)
+    speed.add_argument('--metodo', nargs=2, action='append', required=True, metavar=('NOME', 'CSV'),
+                       help='velocidade_resultados.csv de cada método')
+    speed.add_argument('--distancia-m', type=float, default=17.05, help='distância entre L1 e L2 em metros')
+    speed.add_argument('--tolerancia', type=float, default=.5, help='diferença máxima no instante de L1, em segundos')
+    speed.add_argument('--saida', required=True, help='prefixo dos relatórios novos')
+    speed.set_defaults(func=cmd_avaliar_velocidade)
 
     review = sub.add_parser('revisar-classes', help='revisa classes de anotações manuais existentes')
     review.add_argument('video', help='vídeo original')

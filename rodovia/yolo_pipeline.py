@@ -1,4 +1,4 @@
-"""Etapa 6: vídeo YOLO11 + ByteTrack, sem contagem ou velocidade."""
+"""YOLO11 + ByteTrack em vídeos gravados, sem contagem ou velocidade."""
 
 import csv
 import json
@@ -9,7 +9,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from .classic_stage4 import default_roi_path, _load_roi, load_frame_times
+from .classic_pipeline import default_roi_path, _load_roi, load_frame_times
 from .detectors.yolo import YOLOByteTrackDetector
 from .roi import contains
 
@@ -143,7 +143,7 @@ def run(source, output=None, roi_path=None, ignore_roi=False, model_path='yolo11
                 annotated = annotate(frame, detections, polygon, paths, count)
                 writer.write(annotated)
                 if show:
-                    cv2.imshow('Etapa 6 - YOLO11 + ByteTrack (q encerra)', annotated)
+                    cv2.imshow('YOLO11 + ByteTrack (q = sair)', annotated)
                     if cv2.waitKey(1) & 0xff == ord('q'):
                         count += 1
                         break

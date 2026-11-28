@@ -10,7 +10,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from .speed import load_times
+from .timestamps import load_times
 
 STATUS = 'VELOCIDADE_EXPLORATORIA_NAO_VALIDADA'
 WARNING = 'Velocidade exploratoria - distancia nao validada'
@@ -136,7 +136,7 @@ def load_tracks(path, times):
     return grouped
 
 
-def render(video, output, grouped, results, times):
+def render(video, output, grouped, results, times, distance=DISTANCE):
     """Mesmo padrão OpenCV de counting/speed: um quadro de saída por entrada."""
     cap = cv2.VideoCapture(str(video))
     writer = None
@@ -175,7 +175,7 @@ def render(video, output, grouped, results, times):
                 cv2.putText(frame, f'L{i+1}', (a[0], a[1]-7), 0, .5, color, 1)
             cv2.rectangle(frame, (0, 0), (704, 48), (0, 0, 0), -1)
             cv2.putText(frame, WARNING, (8, 19), 0, .55, (0, 255, 255), 1)
-            cv2.putText(frame, f'Quadro {index} | tempo CSV {times[index]:.4f}s | hipotese 17,05 m',
+            cv2.putText(frame, f'Quadro {index} | tempo CSV {times[index]:.4f}s | hipotese {distance:.2f} m',
                         (8, 39), 0, .45, (255, 255, 255), 1)
             writer.write(frame)
             index += 1
@@ -188,9 +188,11 @@ def render(video, output, grouped, results, times):
             writer.release()
 
 
-def run(tracks, timestamps, prefix, method, video=None, max_gap=.1):
+def run(tracks, timestamps, prefix, method, video=None, max_gap=.1, distance=DISTANCE):
     if not math.isfinite(max_gap) or max_gap <= 0:
         raise ValueError('Lacuna máxima deve ser positiva e finita')
+    if not math.isfinite(distance) or distance <= 0:
+        raise ValueError('Distância entre as linhas deve ser positiva e finita')
     prefix = Path(prefix)
     outputs = [Path(str(prefix)+suffix) for suffix in ('_resultados.csv', '_cruzamentos.csv', '_resumo.json')]
     if video:
@@ -203,7 +205,7 @@ def run(tracks, timestamps, prefix, method, video=None, max_gap=.1):
     rows, crossings, all_diagnostics = [], [], Counter()
     for tid, items in grouped.items():
         found, diagnostics = scan(items, times, max_gap=max_gap)
-        pair, reason = pair_crossings(found)
+        pair, reason = pair_crossings(found, distance)
         cutoff = max((v['confirmado_frame'] for v in found.values()), default=items[-1]['frame'])
         votes = Counter(r['classe'] for r in items if r['frame'] <= cutoff)
         winners = [k for k, v in votes.items() if v == max(votes.values())]
@@ -211,7 +213,7 @@ def run(tracks, timestamps, prefix, method, video=None, max_gap=.1):
         out = dict(metodo=method, track_id=tid, classe=cls, sentido='', primeira_linha='',
                    primeira_frame_antes='', primeira_frame_depois='', primeira_tempo_s='',
                    segunda_linha='', segunda_frame_antes='', segunda_frame_depois='', segunda_tempo_s='',
-                   delta_t_s='', distancia_assumida_m=DISTANCE, velocidade_kmh='',
+                   delta_t_s='', distancia_assumida_m=distance, velocidade_kmh='',
                    status=STATUS if pair else 'REJEITADA', validacao=STATUS,
                    motivo=reason, linhas_cruzadas=len(found), disponivel_frame='',
                    diagnosticos=json.dumps(dict(diagnostics), ensure_ascii=False))
@@ -227,10 +229,10 @@ def run(tracks, timestamps, prefix, method, video=None, max_gap=.1):
         rows.append(out)
         all_diagnostics.update(diagnostics)
     values = [r['velocidade_kmh'] for r in rows if r['status'] == STATUS]
-    summary = dict(metodo=method, validacao=STATUS, distancia_assumida_m=DISTANCE,
+    summary = dict(metodo=method, validacao=STATUS, distancia_assumida_m=distance,
                    geometria={'resolucao': [704, 480], 'linhas': LINES,
                               'referencias': [[274, 246], [419, 169]]},
-                   limitacao='17,05 m entre marcas na divisoria: hipotese comum, orientacao e percurso por faixa nao validados; incerteza espacial nao quantificada.',
+                   limitacao='L1 e L2 ficam a 1 ciclo do tracejado na divisoria e 0,957 ciclo no meio da faixa; o ciclo (17,05 m no Google Earth, 16 m no manual do DER-SP) nao foi medido em campo.',
                    politica={'ponto': 'centro inferior da caixa', 'max_gap_s': max_gap,
                              'continuidade': 'indices consecutivos no video gravado, sem unir IDs',
                              'deduplicacao': 'primeiro cruzamento confirmado por linha/ID em toda gravacao',
@@ -264,7 +266,7 @@ def run(tracks, timestamps, prefix, method, video=None, max_gap=.1):
             writer.writeheader()
             writer.writerows(crossings)
         if video:
-            summary['quadros_video'] = render(video, outputs[3], grouped, {r['track_id']: r for r in rows}, times)
+            summary['quadros_video'] = render(video, outputs[3], grouped, {r['track_id']: r for r in rows}, times, distance)
         outputs[2].write_text(json.dumps(summary, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
     except Exception:
         for p in reserved:
@@ -281,8 +283,10 @@ def main():
     parser.add_argument('--metodo', required=True)
     parser.add_argument('--video')
     parser.add_argument('--max-gap-s', type=float, default=.1)
+    parser.add_argument('--distancia-m', type=float, default=DISTANCE, help='distância entre L1 e L2 em metros')
     args = parser.parse_args()
-    print(json.dumps(run(args.tracks, args.tempos, args.saida, args.metodo, args.video, args.max_gap_s), ensure_ascii=False, indent=2))
+    print(json.dumps(run(args.tracks, args.tempos, args.saida, args.metodo, args.video, args.max_gap_s,
+                         args.distancia_m), ensure_ascii=False, indent=2))
 
 
 if __name__ == '__main__':

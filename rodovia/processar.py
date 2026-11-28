@@ -10,11 +10,11 @@ from pathlib import Path
 
 import cv2
 
-from . import classic_stage4, yolo_stage6, two_line_speed
+from . import classic_pipeline, yolo_pipeline, two_line_speed
 from .compare_two_line import digest
 from .counting import ClassVotes, LineCounter
 from .roi import load_roi
-from .speed import load_times
+from .timestamps import load_times
 
 ROOT = Path(__file__).resolve().parents[1]
 COLORS = {'carro': (0,255,0), 'moto': (255,0,0), 'onibus': (0,255,255),
@@ -123,7 +123,8 @@ def annotate_video(video, output, grouped, events, speeds, times, line, label, w
             writer.release()
 
 
-def run(video, camera, method, output, timestamps=None, command=None, device=None):
+def run(video, camera, method, output, timestamps=None, command=None, device=None,
+        distance=two_line_speed.DISTANCE):
     video, output = Path(video).resolve(), Path(output).resolve()
     if method not in ('classico','yolo','ambos'):
         raise ValueError('Método inválido')
@@ -154,7 +155,8 @@ def run(video, camera, method, output, timestamps=None, command=None, device=Non
                    metodos_solicitados=methods,configuracao={'roi':str(roi),'linha':str(line_path),
                    'sentidos':DIRECTIONS[camera], 'histerese_px':5,'min_observacoes_classe':3,'concordancia_classe':.7,
                    'classico':{'min_area':150,'max_distance':65,'warmup':30,'max_missing':10},
-                   'yolo':{'modelo':str(model),'conf':.15,'imgsz':640,'device':device}},
+                   'yolo':{'modelo':str(model),'conf':.15,'imgsz':640,'device':device},
+                   'distancia_linhas_velocidade_m':distance if camera==32 else None},
                    timestamp_origem=str(time_path) if time_path else 'FPS nominal MP4; tempo de captura desconhecido',
                    quadros=nframes,resolucao=size,fps_reproducao=fps,
                    avisos=['Eventos de linha e IDs não são veículos corretamente identificados; nenhuma avaliação de precisão executada.',
@@ -168,7 +170,7 @@ def run(video, camera, method, output, timestamps=None, command=None, device=Non
         for method in methods:
             directory = output/method
             directory.mkdir()
-            stage = classic_stage4.run if method=='classico' else yolo_stage6.run
+            stage = classic_pipeline.run if method=='classico' else yolo_pipeline.run
             kwargs = dict(output=directory/'deteccao.mp4',roi_path=roi,times_path=time_path)
             if method=='yolo':
                 kwargs.update(model_path=str(model),device=device)
@@ -179,7 +181,8 @@ def run(video, camera, method, output, timestamps=None, command=None, device=Non
             speeds, speed_summary = {}, None
             if camera==32 and time_path:
                 speed_summary = two_line_speed.run(tracks,time_path,directory/'velocidade',
-                                                  'MOG2 + centroide' if method=='classico' else 'YOLO11 + ByteTrack')
+                                                  'MOG2 + centroide' if method=='classico' else 'YOLO11 + ByteTrack',
+                                                  distance=distance)
                 with (directory/'velocidade_resultados.csv').open(newline='',encoding='utf-8') as f:
                     speeds = {r['track_id']:r for r in csv.DictReader(f)}
                 warning = two_line_speed.WARNING
@@ -211,13 +214,16 @@ def parser():
     p.add_argument('--tempos',type=Path)
     p.add_argument('--saida',required=True,type=Path)
     p.add_argument('--dispositivo',help='Dispositivo Ultralytics, ex.: cpu ou 0')
+    p.add_argument('--distancia-m',type=float,default=two_line_speed.DISTANCE,
+                   help='distância entre as linhas de velocidade da câmera 32, em metros')
     return p
 
 
 def main():
     args = parser().parse_args()
     result = run(args.video,args.camera,args.metodo,args.saida,args.tempos,
-                 command=shlex.join([sys.executable,'-m','rodovia.processar',*sys.argv[1:]]),device=args.dispositivo)
+                 command=shlex.join([sys.executable,'-m','rodovia.processar',*sys.argv[1:]]),device=args.dispositivo,
+                 distance=args.distancia_m)
     print(json.dumps(result,ensure_ascii=False,indent=2))
 
 

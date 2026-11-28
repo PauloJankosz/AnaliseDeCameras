@@ -6,7 +6,7 @@ import math
 from collections import Counter
 from pathlib import Path
 
-from .speed import load_times
+from .timestamps import load_times
 
 CLASSES = ('carro', 'moto', 'onibus', 'caminhao')
 

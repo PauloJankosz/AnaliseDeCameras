@@ -1,4 +1,4 @@
-"""Etapa 4: experimentos MOG2 + tracking por centroide em vídeos gravados."""
+"""MOG2 + rastreamento por centroide em vídeos gravados."""
 
 import csv
 import json
@@ -96,7 +96,7 @@ def select_roi(frame, path, num_polygons=1):
 
 def load_frame_times(video_path, times_path=None):
     if times_path is not None:
-        from .speed import load_times
+        from .timestamps import load_times
         return load_times(times_path)
     path = Path(video_path)
     csv_path = path.with_name(f'{path.stem}_tempos.csv')
@@ -210,7 +210,7 @@ def run(source, output=None, roi_path=None, choose_roi=False, min_area=150,
                 overlay = _annotate(frame, detections, tracker, polygons, frame_index)
                 writer.write(overlay)
                 if show:
-                    cv2.imshow('Etapa 4 - rastreamento classico (q = sair)', overlay)
+                    cv2.imshow('MOG2 + centroide (q = sair)', overlay)
                     if show_mask:
                         cv2.imshow('MOG2 - mascara', detector.last_mask)
                     if cv2.waitKey(1) & 0xFF == ord('q'):

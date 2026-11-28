@@ -122,7 +122,7 @@ class TwoLineTests(unittest.TestCase):
             # Patch boundaries only; the public workflow still groups by ID.
             from rodovia.two_line_speed import scan as original_scan, pair_crossings as original_pair
             with patch('rodovia.two_line_speed.scan', side_effect=lambda a,b,**k: original_scan(a,b,LINES,**k)), \
-                 patch('rodovia.two_line_speed.pair_crossings', side_effect=lambda e: original_pair(e, lines=LINES)):
+                 patch('rodovia.two_line_speed.pair_crossings', side_effect=lambda e, d: original_pair(e, d, lines=LINES)):
                 summary = run(tracks, times, root/'out', 'teste')
             self.assertEqual(summary['ids_examinados'], 2)
             self.assertEqual(summary['velocidades_calculadas'], 0)

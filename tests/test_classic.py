@@ -7,7 +7,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from rodovia.classic_stage4 import default_roi_path, load_frame_times, run
+from rodovia.classic_pipeline import default_roi_path, load_frame_times, run
 from rodovia.detectors.classic import ClassicDetector
 from rodovia.models import Detection
 from rodovia.tracker import CentroidTracker
@@ -70,7 +70,7 @@ class DetectorTests(unittest.TestCase):
 
 class PipelineTests(unittest.TestCase):
     def test_uses_cam_prefix_for_roi(self):
-        self.assertEqual(str(default_roi_path('data/clips/cam32_20261115_084329.mp4')),
+        self.assertEqual(default_roi_path('data/clips/cam32_20261115_084329.mp4').as_posix(),
                          'config/mascaras/cam32.json')
 
     def test_csv_timestamps(self):

@@ -6,7 +6,7 @@ import math
 from pathlib import Path
 
 from .evaluate import assess, load_automatic, load_manual, match_events, ratio
-from .speed import load_times
+from .timestamps import load_times
 
 
 def evaluate_consolidated(manual_path, times_path, methods, tolerance, prefix, corrections_path=None):

@@ -8,11 +8,11 @@ from unittest.mock import patch
 import cv2
 import numpy as np
 
-from rodovia.classic_stage4 import run as run_classic, select_roi
+from rodovia.classic_pipeline import run as run_classic, select_roi
 from rodovia.detectors.classic import ClassicDetector
 from rodovia.detectors.yolo import VehicleDetection
 from rodovia.roi import contains, load_roi, roi_mask, validate_polygon
-from rodovia.yolo_stage6 import is_inside_roi, run as run_yolo
+from rodovia.yolo_pipeline import is_inside_roi, run as run_yolo
 
 
 REGIONS = [[[0, 0], [29, 0], [29, 99], [0, 99]],
@@ -63,7 +63,7 @@ class ROITests(unittest.TestCase):
                 if state['index'] == 2:
                     self.assertEqual(path.read_text(), 'original')
                 return 13
-            with patch('rodovia.classic_stage4.cv2.namedWindow'), patch('rodovia.classic_stage4.cv2.setMouseCallback', side_effect=register), patch('rodovia.classic_stage4.cv2.imshow'), patch('rodovia.classic_stage4.cv2.waitKey', side_effect=lambda _: key()), patch('rodovia.classic_stage4.cv2.getWindowProperty', return_value=1), patch('rodovia.classic_stage4.cv2.destroyWindow'):
+            with patch('rodovia.classic_pipeline.cv2.namedWindow'), patch('rodovia.classic_pipeline.cv2.setMouseCallback', side_effect=register), patch('rodovia.classic_pipeline.cv2.imshow'), patch('rodovia.classic_pipeline.cv2.waitKey', side_effect=lambda _: key()), patch('rodovia.classic_pipeline.cv2.getWindowProperty', return_value=1), patch('rodovia.classic_pipeline.cv2.destroyWindow'):
                 result = select_roi(np.zeros((100,100,3), np.uint8), path, 2)
             self.assertEqual(result, REGIONS)
             self.assertEqual(load_roi(path, 100, 100), REGIONS)
@@ -71,7 +71,7 @@ class ROITests(unittest.TestCase):
     def test_selector_cancel_preserves_existing_file(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp)/'cam15.json'; path.write_text('original')
-            with patch('rodovia.classic_stage4.cv2.namedWindow'), patch('rodovia.classic_stage4.cv2.setMouseCallback'), patch('rodovia.classic_stage4.cv2.imshow'), patch('rodovia.classic_stage4.cv2.waitKey', return_value=27), patch('rodovia.classic_stage4.cv2.destroyWindow'):
+            with patch('rodovia.classic_pipeline.cv2.namedWindow'), patch('rodovia.classic_pipeline.cv2.setMouseCallback'), patch('rodovia.classic_pipeline.cv2.imshow'), patch('rodovia.classic_pipeline.cv2.waitKey', return_value=27), patch('rodovia.classic_pipeline.cv2.destroyWindow'):
                 with self.assertRaises(RuntimeError):
                     select_roi(np.zeros((100,100,3), np.uint8), path, 2)
             self.assertEqual(path.read_text(), 'original')
@@ -90,7 +90,7 @@ class ROITests(unittest.TestCase):
                     return 13
                 self.assertEqual(path.read_text(), 'original')
                 return 27
-            with patch('rodovia.classic_stage4.cv2.namedWindow'), patch('rodovia.classic_stage4.cv2.setMouseCallback', side_effect=register), patch('rodovia.classic_stage4.cv2.imshow'), patch('rodovia.classic_stage4.cv2.waitKey', side_effect=key), patch('rodovia.classic_stage4.cv2.getWindowProperty', return_value=1), patch('rodovia.classic_stage4.cv2.destroyWindow'):
+            with patch('rodovia.classic_pipeline.cv2.namedWindow'), patch('rodovia.classic_pipeline.cv2.setMouseCallback', side_effect=register), patch('rodovia.classic_pipeline.cv2.imshow'), patch('rodovia.classic_pipeline.cv2.waitKey', side_effect=key), patch('rodovia.classic_pipeline.cv2.getWindowProperty', return_value=1), patch('rodovia.classic_pipeline.cv2.destroyWindow'):
                 with self.assertRaises(RuntimeError):
                     select_roi(np.zeros((100,100,3), np.uint8), path, 2)
             self.assertEqual(path.read_text(), 'original')
@@ -111,7 +111,7 @@ class ROITests(unittest.TestCase):
             detectors = []
             def make_detector(**kwargs):
                 result = ClassicDetector(**kwargs); detectors.append(result); return result
-            with patch('rodovia.classic_stage4.ClassicDetector', side_effect=make_detector):
+            with patch('rodovia.classic_pipeline.ClassicDetector', side_effect=make_detector):
                 run_classic(video, output=p/'classic.mp4', roi_path=roi, warmup=5, min_area=30)
             mask = detectors[0]._roi_mask
             self.assertEqual((int(mask[30, 15]), int(mask[30, 50]), int(mask[30, 85])), (255, 0, 255))

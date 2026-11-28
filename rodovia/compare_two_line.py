@@ -9,7 +9,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from .speed import load_times
+from .timestamps import load_times
 
 
 def digest(path):

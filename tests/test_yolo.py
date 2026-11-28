@@ -10,7 +10,7 @@ import cv2
 import numpy as np
 
 from rodovia.detectors.yolo import VEHICLE_CLASSES, VehicleDetection, YOLOByteTrackDetector
-from rodovia.yolo_stage6 import is_inside_roi, run
+from rodovia.yolo_pipeline import is_inside_roi, run
 
 
 class FakeYOLOModel:

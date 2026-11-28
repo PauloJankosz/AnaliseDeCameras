@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from .compare_two_line import digest, run as compose
-from .speed import load_times
+from .timestamps import load_times
 
 
 def run(output, results=None, left=None, right=None, timestamps=None, real_time=False):

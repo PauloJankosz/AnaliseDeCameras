@@ -5,7 +5,7 @@ from pathlib import Path
 
 import cv2
 
-from .speed import load_times
+from .timestamps import load_times
 
 
 FIELDS = ['id_manual', 'classe', 'frame', 'tempo_s', 'observacoes']

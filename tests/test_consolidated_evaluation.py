@@ -21,7 +21,7 @@ class ConsolidatedTests(unittest.TestCase):
                             track_id='A', frame=0, confirmacao='inspeção humana')]
             (p/'c').write_text(json.dumps(changes))
             paths = evaluate_consolidated(p/'m', p/'t', {'x': [p/'a']}, .5, p/'audit', p/'c')
-            report = json.loads(paths[-1].read_text())
+            report = json.loads(paths[-1].read_text(encoding='utf-8'))
             self.assertEqual(report['metodos']['x']['eventos']['tp'], 2)
             self.assertIn('exceção temporal', report['criterios']['protocolo'])
             changes[0].pop('excecao_temporal')
@@ -31,7 +31,7 @@ class ConsolidatedTests(unittest.TestCase):
             changes[0]['sem_par'] = True
             (p/'c').write_text(json.dumps(changes))
             paths = evaluate_consolidated(p/'m', p/'t', {'x': [p/'a']}, .5, p/'uniform', p/'c')
-            result = json.loads(paths[-1].read_text())['metodos']['x']['eventos']
+            result = json.loads(paths[-1].read_text(encoding='utf-8'))['metodos']['x']['eventos']
             self.assertEqual((result['tp'], result['fp'], result['fn']), (1, 1, 1))
             with paths[1].open() as f:
                 rows = list(csv.DictReader(f))
@@ -49,7 +49,7 @@ class ConsolidatedTests(unittest.TestCase):
                             track_id='A', frame=1, confirmacao='Revisão visual humana')]
             (p/'c').write_text(json.dumps(changes))
             paths = evaluate_consolidated(p/'m', p/'t', {'x': [p/'a']}, .2, p/'out', p/'c')
-            result = json.loads(paths[-1].read_text())
+            result = json.loads(paths[-1].read_text(encoding='utf-8'))
             matrix = result['metodos']['x']['classes']['matriz_referencia_por_predicao']
             self.assertEqual((matrix['carro']['carro'], matrix['moto']['moto']), (1, 1))
             self.assertEqual(len(result['correcoes_confirmadas']), 2)
@@ -85,7 +85,7 @@ class ConsolidatedTests(unittest.TestCase):
             self.assertEqual({r['sentido'] for r in matched}, {'positivo-negativo', 'negativo-positivo'})
             self.assertEqual(sum(r['situacao'] == 'manual_sem_par' for r in pairs), 1)
             self.assertEqual(sum(r['situacao'] == 'automatico_sem_par' for r in pairs), 1)
-            report = json.loads(paths[5].read_text())['metodos']['teste']
+            report = json.loads(paths[5].read_text(encoding='utf-8'))['metodos']['teste']
             self.assertEqual((report['eventos']['tp'], report['eventos']['fp'], report['eventos']['fn']), (2, 1, 1))
             self.assertEqual(report['ambiguidades_sentidos_distintos'], 2)
             self.assertEqual(report['duplicidades_candidatas_mesmo_id'], 1)
@@ -99,7 +99,7 @@ class ConsolidatedTests(unittest.TestCase):
             (p/'m').write_text('id_manual,classe,frame,tempo_s\nM,moto,1,1\n')
             (p/'a').write_text('track_id,frame,tempo_s,sentido,classe\nA,0,0,negativo-positivo,indeterminado\n')
             paths = evaluate_consolidated(p/'m', p/'t', {'x': [p/'a']}, .1, p/'out')
-            result = json.loads(paths[-1].read_text())['metodos']['x']
+            result = json.loads(paths[-1].read_text(encoding='utf-8'))['metodos']['x']
             self.assertEqual((result['eventos']['tp'], result['eventos']['fp'], result['eventos']['fn']), (0, 1, 1))
             self.assertIsNone(result['classes']['cobertura_predicao_nos_pares'])
 
