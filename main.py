@@ -1,6 +1,7 @@
 import argparse
 
 from rodovia.source import ACTIVE, load_cameras
+from rodovia.two_line_speed import DISTANCE
 
 
 def cmd_cameras(args):
@@ -202,7 +203,7 @@ def build_parser():
     speed.add_argument('--tempos', required=True)
     speed.add_argument('--metodo', nargs=2, action='append', required=True, metavar=('NOME', 'CSV'),
                        help='velocidade_resultados.csv de cada método')
-    speed.add_argument('--distancia-m', type=float, default=17.05, help='distância entre L1 e L2 em metros')
+    speed.add_argument('--distancia-m', type=float, default=DISTANCE, help='distância entre L1 e L2 em metros')
     speed.add_argument('--tolerancia', type=float, default=.5, help='diferença máxima no instante de L1, em segundos')
     speed.add_argument('--saida', required=True, help='prefixo dos relatórios novos')
     speed.set_defaults(func=cmd_avaliar_velocidade)

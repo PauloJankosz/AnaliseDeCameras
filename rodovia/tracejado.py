@@ -6,12 +6,12 @@ import cv2
 import numpy as np
 
 from .source import VideoSource
-from .two_line_speed import DISTANCE, LINES
+from .two_line_speed import CYCLE, LINES
 
 RECORDING = 'data/clips/cam32_20261115_084329.mp4'
 DASH_LINE = ((195.0, 287.0), (417.0, 170.0))
 EDGE_LINE = ((315.0, 300.0), (505.0, 161.0))
-CYCLES_M = {'16 m do manual do DER-SP (4 m + 12 m)': 16, f'{DISTANCE} m medidos no Google Earth': DISTANCE}
+CYCLES_M = {'16 m do manual do DER-SP (4 m + 12 m)': 16, f'{CYCLE} m medidos no Google Earth': CYCLE}
 
 
 def background(source, frames=120):

@@ -15,7 +15,8 @@ from .timestamps import load_times
 STATUS = 'VELOCIDADE_EXPLORATORIA_NAO_VALIDADA'
 WARNING = 'Velocidade exploratoria - distancia nao validada'
 LINES = (((200, 228), (386, 274)), ((371, 157), (480, 184)))
-DISTANCE = 17.05
+CYCLE = 17.13
+DISTANCE = 16.4
 
 
 def cross(a, b):
@@ -232,7 +233,7 @@ def run(tracks, timestamps, prefix, method, video=None, max_gap=.1, distance=DIS
     summary = dict(metodo=method, validacao=STATUS, distancia_assumida_m=distance,
                    geometria={'resolucao': [704, 480], 'linhas': LINES,
                               'referencias': [[274, 246], [419, 169]]},
-                   limitacao='L1 e L2 ficam a 1 ciclo do tracejado na divisoria e 0,957 ciclo no meio da faixa; o ciclo (17,05 m no Google Earth, 16 m no manual do DER-SP) nao foi medido em campo.',
+                   limitacao='L1 e L2 ficam a 1 ciclo do tracejado na divisoria e 0,957 ciclo no meio da faixa; o ciclo (17,13 m) foi medido no Google Earth, nao em campo; incerteza de cerca de 0,3 m.',
                    politica={'ponto': 'centro inferior da caixa', 'max_gap_s': max_gap,
                              'continuidade': 'indices consecutivos no video gravado, sem unir IDs',
                              'deduplicacao': 'primeiro cruzamento confirmado por linha/ID em toda gravacao',

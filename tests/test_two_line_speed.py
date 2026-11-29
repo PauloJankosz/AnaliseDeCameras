@@ -8,7 +8,7 @@ from unittest.mock import patch
 import cv2
 import numpy as np
 
-from rodovia.two_line_speed import STATUS, intersection, load_tracks, pair_crossings, run, scan
+from rodovia.two_line_speed import DISTANCE, STATUS, intersection, load_tracks, pair_crossings, run, scan
 
 
 LINES = (((0, 10), (10, 10)), ((0, 20), (10, 20)))
@@ -28,7 +28,7 @@ class TwoLineTests(unittest.TestCase):
         self.assertAlmostEqual(events[0]['tempo_s'], .02)
         self.assertAlmostEqual(events[1]['tempo_s'], .08)
         self.assertAlmostEqual(pair['delta_t_s'], .06)
-        self.assertAlmostEqual(pair['velocidade_kmh'], 3.6*17.05/.06)
+        self.assertAlmostEqual(pair['velocidade_kmh'], 3.6*DISTANCE/.06)
 
     def test_reverse(self):
         events, _ = scan(observations([25, 15, 5]), [0, .04, .08], LINES)

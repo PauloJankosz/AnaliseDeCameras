@@ -48,9 +48,16 @@ Outros comandos ficam em `python main.py --help`: listar câmeras, gravar trecho
 
 A câmera 32 tem duas linhas, L1 e L2, desenhadas sobre a pista. Quando o mesmo veículo cruza as duas, a velocidade é `3,6 × distância / Δt`, com Δt calculado pelos instantes reais dos quadros. O stream perde quadros, e por isso a taxa nominal do vídeo não serve para medir tempo.
 
-L1 e L2 passam pelas pontas de dois traços consecutivos da divisória de faixas, ou seja, ficam a um ciclo de traço e espaço uma da outra. Esse ciclo mede 17,05 m no Google Earth, e o manual de sinalização do DER-SP prevê 16 m. A conferência na imagem (`python -m rodovia.tracejado`) mostra que, no meio da faixa, por onde os carros passam, a distância é 0,957 ciclo por causa da perspectiva: entre 15,3 m e 16,3 m. Com os 17,05 m usados por padrão, as velocidades ficam de 4% a 11% acima do real. A opção `--distancia-m` do `processar` permite reprocessar com outra distância.
+L1 e L2 passam pelas pontas de dois traços consecutivos da divisória de faixas, ou seja, ficam a um ciclo de traço e espaço uma da outra. No Google Earth, esse ciclo mede 17,13 m (média de três medidas, de 17,01 a 17,35 m). A conferência na imagem (`python -m rodovia.tracejado`) mostra que, no meio da faixa, por onde os carros passam, a distância é 0,957 ciclo por causa da perspectiva. A distância usada é 16,4 m, com incerteza de cerca de 0,3 m (2%). A opção `--distancia-m` do `processar` permite reprocessar com outra distância.
 
-Para medir o erro de cada método, os cruzamentos podem ser anotados à mão (`main.py anotar-velocidade`) e comparados com as estimativas (`main.py avaliar-velocidade`). Essa comparação usa a mesma distância dos dois lados e mede o erro de detecção e rastreamento, não o erro da distância.
+Para medir o erro de cada método, os cruzamentos de 12 carros foram marcados à mão (`main.py anotar-velocidade`), sempre pela mesma roda tocando cada linha, e comparados com as estimativas (`main.py avaliar-velocidade`). Essa comparação usa a mesma distância dos dois lados e mede o erro de detecção e rastreamento, não o erro da distância.
+
+| Método | Carros comparados | Erro absoluto médio | RMSE | Viés |
+|---|---:|---:|---:|---:|
+| MOG2 | 11 | 2,4 km/h (3,1%) | 3,0 km/h | -2,3 km/h |
+| YOLO | 11 | 3,3 km/h (4,2%) | 4,0 km/h | -3,1 km/h |
+
+Os dois métodos ficam um pouco abaixo da referência. Um quadro a mais ou a menos na marcação manual muda a velocidade em cerca de 4 km/h, então a diferença entre os dois está dentro da precisão da anotação.
 
 A câmera 34 não tem velocidade.
 
